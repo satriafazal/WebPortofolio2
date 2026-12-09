@@ -60,15 +60,9 @@ const isActive = (path) => {
         class="flex items-center gap-3 group focus:outline-none"
         @click="closeMobileMenu"
       >
-        <div class="w-8 h-8 rounded-full bg-ink dark:bg-canvas text-canvas dark:text-ink flex items-center justify-center font-bold text-xs tracking-wider font-mono transition-colors">
-          K2
-        </div>
         <div class="flex items-baseline gap-2">
           <span class="font-sans font-bold text-base tracking-tight text-ink dark:text-canvas">
             KELOMPOK 2
-          </span>
-          <span class="text-[10px] font-mono text-ink-muted uppercase tracking-wider hidden sm:inline">
-            / UI LANJUT
           </span>
         </div>
       </router-link>
