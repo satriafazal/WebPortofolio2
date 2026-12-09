@@ -107,12 +107,6 @@ const getInitials = (name) => {
 
       <div class="max-w-[1280px] mx-auto px-6 text-center">
 
-        <!-- Identitas Kelompok 2 -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-subtle/90 dark:bg-[#1A1C22]/90 border border-[var(--color-border)] text-xs font-mono text-ink-muted mb-6 backdrop-blur-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>KELOMPOK 2 &bull; UI LANJUT</span>
-        </div>
-
         <!-- Headline -->
         <h1 class="text-4xl sm:text-6xl lg:text-7xl font-sans font-medium tracking-tightest text-ink dark:text-canvas leading-[1.08] max-w-4xl mx-auto mb-6">
           Portofolio Karya <span class="font-serif italic font-normal text-[1.12em] tracking-normal text-ink dark:text-canvas">Web &amp; Antarmuka</span> dari Kelompok 2.
