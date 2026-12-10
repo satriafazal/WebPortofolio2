@@ -1,38 +1,233 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { apiService } from '@/services/api'
+import BaseBadge from '@/components/common/BaseBadge.vue'
+import BaseButton from '@/components/common/BaseButton.vue'
+import ProjectCard from '@/components/project/ProjectCard.vue'
 
 const route = useRoute()
-const memberId = computed(() => route.params.id)
+
+const members = ref([])
+const projects = ref([])
+const loading = ref(true)
+const error = ref(null)
+
+const refetchData = async () => {
+  loading.value = true
+  error.value = null
+  try {
+    const teamRes = await apiService.getTeamMembers()
+    members.value = Array.isArray(teamRes?.data) ? teamRes.data : []
+  } catch (err) {
+    error.value = err?.message || 'Gagal memuat profil anggota dari server.'
+    loading.value = false
+    return
+  }
+  try {
+    const projectRes = await apiService.getProjects()
+    projects.value = Array.isArray(projectRes?.data) ? projectRes.data : []
+  } catch {
+    // Profil tetap tampil walau daftar proyek gagal dimuat
+    projects.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  refetchData()
+  if (typeof window !== 'undefined') {
+    window.addEventListener('simulate-error-changed', refetchData)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('simulate-error-changed', refetchData)
+  }
+})
+
+watch(() => route.params.id, () => {
+  if (route.name === 'MemberDetail') refetchData()
+})
+
+const member = computed(() => {
+  const id = Number(route.params.id)
+  return members.value.find(m => Number(m.id) === id) || null
+})
+
+const avatarError = ref(false)
+watch(() => route.params.id, () => { avatarError.value = false })
+
+const initials = computed(() => {
+  const name = member.value?.name?.trim()
+  if (!name) return '?'
+  const parts = name.split(/\s+/)
+  return parts.length > 1
+    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    : parts[0].slice(0, 2).toUpperCase()
+})
+
+const memberProjects = computed(() => {
+  if (!member.value) return []
+  return projects.value.filter(p => Number(p.leadMemberId) === Number(member.value.id))
+})
 </script>
 
 <template>
-  <section class="max-w-[1280px] mx-auto px-6 py-16 md:py-20 space-y-8">
-    <div class="space-y-3 max-w-2xl">
-      <div class="font-mono text-xs text-ink-muted uppercase tracking-widest">
-        [ /team/{{ memberId }} &bull; Placeholder ]
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-sans font-semibold tracking-tightest text-ink dark:text-canvas">
-        Detail Profil Anggota #{{ memberId }}
-      </h1>
-      <p class="text-sm sm:text-base text-ink-muted leading-relaxed">
-        Halaman placeholder untuk profil detail anggota tim dengan parameter rute <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)]">id={{ memberId }}</code>.
-      </p>
+  <div class="max-w-[1280px] mx-auto px-6 py-10 space-y-12">
+
+    <!-- Error State -->
+    <div
+      v-if="error"
+      class="p-8 rounded-card border border-border text-center space-y-4"
+    >
+      <h2 class="text-lg font-sans font-medium text-ink dark:text-canvas">Gagal Memuat Profil Anggota</h2>
+      <p class="text-sm font-sans text-ink-muted">{{ error }}</p>
+      <BaseButton variant="primary" size="sm" @click="refetchData">
+        Coba Lagi
+      </BaseButton>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <router-link
-        to="/team"
-        class="btn-multi-layer inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium"
-      >
-        &larr; Kembali ke Tim
-      </router-link>
-      <router-link
-        to="/"
-        class="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium border border-[var(--color-border)] text-ink dark:text-canvas hover:opacity-80 transition-opacity"
-      >
-        Overview
-      </router-link>
+    <!-- Loading State Skeleton -->
+    <div
+      v-else-if="loading"
+      class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-8 sm:p-12 animate-pulse space-y-4"
+    >
+      <div class="w-24 h-24 rounded-full bg-border"></div>
+      <div class="h-6 bg-border rounded-full w-1/3"></div>
+      <div class="h-4 bg-border rounded-full w-1/4"></div>
+      <div class="h-16 bg-border rounded-xl w-full"></div>
     </div>
-  </section>
+
+    <!-- Member Profile View -->
+    <div v-else-if="member" class="space-y-12">
+    
+    <!-- Member Header Profile Box -->
+    <div class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-8 sm:p-12 shadow-card">
+      <div class="flex flex-col md:flex-row items-start md:items-center gap-8">
+        
+        <!-- Large Avatar -->
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border border-border shadow-subtle flex-shrink-0 bg-surface-muted">
+          <img
+            v-if="member.avatar && !avatarError"
+            :src="member.avatar"
+            :alt="member.name"
+            class="w-full h-full object-cover"
+            @error="avatarError = true"
+          />
+          <div
+            v-else
+            class="w-full h-full flex items-center justify-center text-2xl font-sans font-medium text-ink-muted"
+          >
+            {{ initials }}
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="space-y-3 flex-grow">
+          <div class="text-xs font-sans text-ink-secondary dark:text-ink-muted">
+            {{ member.role }}
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-sans font-medium tracking-tight text-ink dark:text-canvas">
+            {{ member.name }}
+          </h1>
+
+          <p class="text-sm text-ink-muted max-w-2xl leading-relaxed font-sans">
+            {{ member.bio }}
+          </p>
+
+          <!-- Skills -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <BaseBadge
+              v-for="skill in member.skills"
+              :key="skill"
+              variant="neutral"
+            >
+              {{ skill }}
+            </BaseBadge>
+          </div>
+        </div>
+
+        <!-- Action / Contacts -->
+        <div class="flex flex-col gap-2.5 w-full md:w-auto flex-shrink-0 font-sans text-xs">
+          <a
+            :href="`mailto:${member.email}`"
+            class="px-5 py-2.5 rounded-full bg-ink text-canvas dark:bg-canvas dark:text-ink text-center font-medium hover:opacity-90 transition"
+          >
+            Kirim Email
+          </a>
+          <a
+            :href="member.github"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
+          >
+            GitHub Profil &rarr;
+          </a>
+          <a
+            :href="member.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
+          >
+            LinkedIn &rarr;
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Contribution Banner -->
+      <div class="mt-8 pt-6 border-t border-border/30 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3">
+        <div class="font-sans text-ink dark:text-canvas">
+          <strong class="font-medium text-ink-muted font-sans uppercase text-[11px] block sm:inline mr-2">Fokus:</strong>
+          {{ member.contribution }}
+        </div>
+        <div class="font-sans text-ink-muted whitespace-nowrap">
+          {{ memberProjects.length }} Proyek
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Projects Section -->
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl sm:text-3xl font-sans font-medium tracking-tight text-ink dark:text-canvas">
+          Proyek oleh <span class="font-serif italic font-normal text-[1.1em]">{{ member.name }}</span>
+        </h2>
+        <router-link
+          to="/team"
+          class="text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas transition"
+        >
+          &larr; Lihat Semua Anggota
+        </router-link>
+      </div>
+
+      <div v-if="memberProjects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ProjectCard
+          v-for="project in memberProjects"
+          :key="project.id"
+          :project="project"
+        />
+      </div>
+      <div v-else class="p-8 rounded-card border border-border text-center text-sm font-sans text-ink-muted">
+        Belum ada proyek yang ditampilkan untuk anggota ini.
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Not Found -->
+  <div v-else class="py-20 text-center space-y-4">
+    <div class="font-sans text-xs text-ink-muted">[ 404 &bull; Anggota Tidak Ditemukan ]</div>
+    <h1 class="text-2xl font-sans font-medium text-ink dark:text-canvas">
+      Data anggota tidak tersedia.
+    </h1>
+    <BaseButton to="/team" variant="primary" size="sm">
+      Kembali ke Halaman Tim
+    </BaseButton>
+  </div>
+
+</div>
 </template>
