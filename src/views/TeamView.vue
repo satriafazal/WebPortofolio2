@@ -1,36 +1,31 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { apiService } from '@/services/api'
+import { onMounted, onUnmounted } from 'vue'
+import { useTeamStore } from '@/stores/team'
 import MemberCard from '@/components/team/MemberCard.vue'
-import BaseButton from '@/components/common/BaseButton.vue'
+import StateLoading from '@/components/common/StateLoading.vue'
+import StateError from '@/components/common/StateError.vue'
+import StateEmpty from '@/components/common/StateEmpty.vue'
 
-const members = ref([])
-const loading = ref(true)
-const error = ref(null)
+const teamStore = useTeamStore()
 
-const fetchMembers = async () => {
-  loading.value = true
-  error.value = null
-  try {
-    const res = await apiService.getTeamMembers()
-    members.value = Array.isArray(res?.data) ? res.data : []
-  } catch (err) {
-    error.value = err?.message || 'Gagal memuat data anggota tim dari server.'
-  } finally {
-    loading.value = false
-  }
+const fetchTeam = (force = false) => {
+  teamStore.fetchMembers({ force })
+}
+
+const onSimulateErrorChanged = () => {
+  fetchTeam(true)
 }
 
 onMounted(() => {
-  fetchMembers()
+  fetchTeam(false)
   if (typeof window !== 'undefined') {
-    window.addEventListener('simulate-error-changed', fetchMembers)
+    window.addEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
 })
 
 onUnmounted(() => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener('simulate-error-changed', fetchMembers)
+    window.removeEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
 })
 </script>
@@ -49,41 +44,33 @@ onUnmounted(() => {
     </div>
 
     <!-- Error State -->
-    <div
-      v-if="error"
-      class="p-8 rounded-card border border-border text-center space-y-4"
-    >
-      <p class="text-sm font-sans text-ink-muted">{{ error }}</p>
-      <BaseButton variant="primary" size="sm" @click="fetchMembers">
-        Coba Lagi
-      </BaseButton>
-    </div>
+    <StateError
+      v-if="teamStore.error"
+      title="Gagal Memuat Profil Tim"
+      :message="teamStore.error"
+      @retry="fetchTeam(true)"
+    />
 
     <!-- Loading State Skeleton -->
-    <div v-else-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div
-        v-for="i in 6"
-        :key="i"
-        class="bg-surface dark:bg-[#181A20] border border-border rounded-card p-7 animate-pulse space-y-4"
-      >
-        <div class="w-16 h-16 rounded-full bg-border animate-shimmer"></div>
-        <div class="h-5 bg-border rounded-full w-1/2 animate-shimmer"></div>
-        <div class="h-3.5 bg-border rounded-full w-1/3 animate-shimmer"></div>
-        <div class="h-12 bg-border rounded-xl w-full animate-shimmer"></div>
-      </div>
-    </div>
+    <StateLoading
+      v-else-if="teamStore.loading"
+      :count="6"
+      type="card"
+    />
+
+    <!-- Empty State -->
+    <StateEmpty
+      v-else-if="teamStore.members.length === 0"
+      title="Data Anggota Kosong"
+      description="Belum ada data anggota tim yang tersedia dari server API."
+      action-text="Muat Ulang"
+      @action="fetchTeam(true)"
+    />
 
     <!-- Grid ProfileCard 6 Anggota -->
-    <div
-      v-else-if="members.length === 0"
-      class="p-8 rounded-card border border-border text-center text-sm font-sans text-ink-muted"
-    >
-      Belum ada data anggota tim.
-    </div>
-
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <MemberCard
-        v-for="member in members"
+        v-for="member in teamStore.members"
         :key="member.id"
         :member="member"
       />
