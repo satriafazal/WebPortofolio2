@@ -1,59 +1,36 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, reactive, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { apiService } from '@/services/api'
+import { useProjectStore } from '@/stores/projects'
+import { useTeamStore } from '@/stores/team'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
+import StateLoading from '@/components/common/StateLoading.vue'
+import StateError from '@/components/common/StateError.vue'
+import StateEmpty from '@/components/common/StateEmpty.vue'
 
 const router = useRouter()
+const projectStore = useProjectStore()
+const teamStore = useTeamStore()
 
 const searchQuery = ref('')
-const featuredProjects = ref([])
-const featuredLoading = ref(true)
-const featuredError = ref(null)
+const avatarErrors = reactive({})
 
-const defaultTeamMembers = [
-  { id: 1, name: 'Satria', role: 'Full-Stack Developer' },
-  { id: 2, name: 'Fahri', role: 'Backend & API Integration' },
-  { id: 3, name: 'Dimas', role: 'UI & Component Design' },
-  { id: 4, name: 'Hakam', role: 'Frontend Developer' },
-  { id: 5, name: 'Alizha', role: 'Frontend & Testing' },
-  { id: 6, name: 'Khansa', role: 'Frontend & Landing Page' },
-]
+const highlightedProjects = computed(() =>
+  Array.isArray(projectStore.featuredProjects) ? projectStore.featuredProjects.slice(0, 3) : []
+)
 
-const teamMembers = ref(defaultTeamMembers)
-
-const fetchFeaturedProjects = async () => {
-  featuredLoading.value = true
-  featuredError.value = null
-  try {
-    const res = await apiService.getFeaturedProjects()
-    featuredProjects.value = Array.isArray(res?.data) ? res.data.slice(0, 3) : []
-  } catch (err) {
-    featuredError.value = err?.message || 'Gagal memuat daftar highlight proyek dari server.'
-  } finally {
-    featuredLoading.value = false
-  }
-}
-
-const fetchTeamPreview = async () => {
-  try {
-    const res = await apiService.getTeamMembers()
-    if (Array.isArray(res?.data) && res.data.length > 0) {
-      teamMembers.value = res.data
-    }
-  } catch {
-    // Tetap gunakan daftar anggota default jika request preview gagal
-  }
+const fetchHomeData = (forceTeam = false) => {
+  projectStore.fetchFeaturedProjects()
+  teamStore.fetchMembers({ force: forceTeam })
 }
 
 const onSimulateErrorChanged = () => {
-  fetchFeaturedProjects()
+  fetchHomeData(true)
 }
 
 onMounted(() => {
-  fetchFeaturedProjects()
-  fetchTeamPreview()
+  fetchHomeData(false)
   if (typeof window !== 'undefined') {
     window.addEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
@@ -67,6 +44,7 @@ onUnmounted(() => {
 
 const handleQuickSearch = () => {
   const query = searchQuery.value.trim()
+  projectStore.setSearchQuery(query)
   if (query) {
     router.push({ path: '/projects', query: { search: query } })
   } else {
@@ -178,61 +156,32 @@ const getInitials = (name) => {
       </div>
 
       <!-- Error State -->
-      <div
-        v-if="featuredError"
-        class="rounded-card border border-[var(--color-border)] bg-surface dark:bg-[#181A20] p-8 text-center max-w-lg mx-auto my-6 shadow-card"
-      >
-        <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-4 font-mono text-xs font-bold border border-red-200 dark:border-red-900/40">
-          ERR
-        </div>
-        <h3 class="text-base font-sans font-semibold text-ink dark:text-canvas mb-1.5">
-          Gagal Memuat Highlight Proyek
-        </h3>
-        <p class="text-xs sm:text-sm text-ink-muted mb-6 leading-relaxed">
-          {{ featuredError }}
-        </p>
-        <div class="flex justify-center">
-          <BaseButton variant="primary" size="sm" @click="fetchFeaturedProjects">
-            Coba Lagi
-          </BaseButton>
-        </div>
-      </div>
+      <StateError
+        v-if="projectStore.featuredError"
+        title="Gagal Memuat Highlight Proyek"
+        :message="projectStore.featuredError"
+        @retry="projectStore.fetchFeaturedProjects"
+      />
 
       <!-- Loading State Skeleton -->
-      <div v-else-if="featuredLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div
-          v-for="i in 3"
-          :key="i"
-          class="bg-surface dark:bg-[#181A20] border border-[var(--color-border)] rounded-card overflow-hidden shadow-card animate-pulse"
-        >
-          <div class="w-full aspect-video animate-shimmer"></div>
-          <div class="p-6 space-y-3.5">
-            <div class="h-3.5 rounded-full w-1/3 animate-shimmer"></div>
-            <div class="h-5 rounded-full w-4/5 animate-shimmer"></div>
-            <div class="space-y-2 pt-1">
-              <div class="h-3 rounded-full w-full animate-shimmer"></div>
-              <div class="h-3 rounded-full w-2/3 animate-shimmer"></div>
-            </div>
-            <div class="flex gap-2 pt-3">
-              <div class="h-5 w-14 rounded-full animate-shimmer"></div>
-              <div class="h-5 w-16 rounded-full animate-shimmer"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StateLoading
+        v-else-if="projectStore.featuredLoading"
+        :count="3"
+        type="card"
+      />
 
       <!-- Empty State -->
-      <div
-        v-else-if="featuredProjects.length === 0"
-        class="rounded-card border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] p-8 text-center text-sm text-ink-muted"
-      >
-        Belum ada proyek pilihan yang tersedia saat ini.
-      </div>
+      <StateEmpty
+        v-else-if="highlightedProjects.length === 0"
+        title="Belum Ada Proyek Pilihan"
+        description="Belum ada proyek pilihan yang tersedia dari server API saat ini."
+        :show-action="false"
+      />
 
       <!-- Grid 3 Highlight Card -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <ProjectCard
-          v-for="project in featuredProjects"
+          v-for="project in highlightedProjects"
           :key="project.id"
           :project="project"
         />
@@ -255,9 +204,43 @@ const getInitials = (name) => {
           </p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Error State Tim -->
+        <StateError
+          v-if="teamStore.error"
+          title="Gagal Memuat Daftar Anggota Tim"
+          :message="teamStore.error"
+          @retry="teamStore.fetchMembers({ force: true })"
+        />
+
+        <!-- Loading Skeleton Tim -->
+        <div v-else-if="teamStore.loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div
+            v-for="i in 6"
+            :key="i"
+            class="p-4 rounded-2xl border border-[var(--color-border)] bg-surface dark:bg-[#1E2027] animate-pulse space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <div class="w-9 h-9 rounded-full animate-shimmer"></div>
+              <div class="w-6 h-3 rounded-full animate-shimmer"></div>
+            </div>
+            <div class="h-4 rounded-full w-3/4 animate-shimmer"></div>
+            <div class="h-3 rounded-full w-full animate-shimmer"></div>
+          </div>
+        </div>
+
+        <!-- Empty State Tim -->
+        <StateEmpty
+          v-else-if="teamStore.members.length === 0"
+          title="Data Anggota Kosong"
+          description="Belum ada data anggota tim yang tersedia dari server API."
+          action-text="Muat Ulang"
+          @action="teamStore.fetchMembers({ force: true })"
+        />
+
+        <!-- Live Data Anggota dari API -->
+        <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <router-link
-            v-for="member in teamMembers"
+            v-for="member in teamStore.members"
             :key="member.id"
             :to="`/team/${member.id}`"
             class="group p-4 rounded-2xl border border-[var(--color-border)] bg-surface dark:bg-[#1E2027] hover:border-ink/25 dark:hover:border-white/25 hover:shadow-card transition-all text-left flex flex-col justify-between"
@@ -266,11 +249,12 @@ const getInitials = (name) => {
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="w-9 h-9 rounded-full overflow-hidden border border-[var(--color-border)] bg-surface-muted dark:bg-[#252830] flex items-center justify-center shrink-0">
                   <img
-                    v-if="member.avatar"
+                    v-if="member.avatar && !avatarErrors[member.id]"
                     :src="member.avatar"
                     :alt="member.name"
                     loading="lazy"
                     class="w-full h-full object-cover"
+                    @error="avatarErrors[member.id] = true"
                   />
                   <span v-else class="text-[11px] font-mono font-semibold text-ink-secondary dark:text-ink-muted">
                     {{ getInitials(member.name) }}

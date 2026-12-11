@@ -1,8 +1,11 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { apiService } from '@/services/api'
+import { useTeamStore } from '@/stores/team'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
+
+const teamStore = useTeamStore()
 
 const teamLinks = [
   {
@@ -28,22 +31,10 @@ const teamLinks = [
   }
 ]
 
-const members = ref([])
-const membersLoading = ref(true)
-const membersError = ref(null)
 const avatarErrors = reactive({})
 
-const fetchMembers = async () => {
-  membersLoading.value = true
-  membersError.value = null
-  try {
-    const res = await apiService.getTeamMembers()
-    members.value = Array.isArray(res?.data) ? res.data : []
-  } catch (err) {
-    membersError.value = err?.message || 'Gagal memuat daftar kontak anggota.'
-  } finally {
-    membersLoading.value = false
-  }
+const fetchMembers = (force = false) => {
+  teamStore.fetchMembers({ force })
 }
 
 const getInitials = (name) => {
@@ -55,16 +46,20 @@ const getInitials = (name) => {
     : clean.slice(0, 2).toUpperCase()
 }
 
+const onSimulateErrorChanged = () => {
+  fetchMembers(true)
+}
+
 onMounted(() => {
-  fetchMembers()
+  fetchMembers(false)
   if (typeof window !== 'undefined') {
-    window.addEventListener('simulate-error-changed', fetchMembers)
+    window.addEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
 })
 
 onUnmounted(() => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener('simulate-error-changed', fetchMembers)
+    window.removeEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
 })
 
@@ -526,7 +521,7 @@ const handleSubmit = async () => {
           </div>
 
           <!-- Loading Skeleton -->
-          <div v-if="membersLoading" class="space-y-3">
+          <div v-if="teamStore.loading" class="space-y-3">
             <div
               v-for="i in 6"
               :key="i"
@@ -536,18 +531,18 @@ const handleSubmit = async () => {
 
           <!-- Error State -->
           <div
-            v-else-if="membersError"
+            v-else-if="teamStore.error"
             class="p-4 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)] text-xs text-ink-muted space-y-2.5"
           >
-            <p>{{ membersError }}</p>
-            <BaseButton variant="secondary" size="sm" @click="fetchMembers">
+            <p>{{ teamStore.error }}</p>
+            <BaseButton variant="secondary" size="sm" @click="fetchMembers(true)">
               Coba Lagi
             </BaseButton>
           </div>
 
           <!-- Empty State -->
           <div
-            v-else-if="members.length === 0"
+            v-else-if="teamStore.members.length === 0"
             class="p-4 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)] text-xs text-ink-muted"
           >
             Data kontak anggota belum tersedia.
@@ -556,7 +551,7 @@ const handleSubmit = async () => {
           <!-- Daftar Anggota -->
           <div v-else class="space-y-2.5 font-sans">
             <div
-              v-for="member in members"
+              v-for="member in teamStore.members"
               :key="member.id"
               class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)]"
             >

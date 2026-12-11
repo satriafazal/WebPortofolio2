@@ -1,11 +1,13 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { apiService } from '@/services/api'
 
 const route = useRoute()
 
 const isMobileMenuOpen = ref(false)
 const isDarkMode = ref(false)
+const isSimulatingError = ref(apiService.isSimulatingError())
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
@@ -30,10 +32,19 @@ const toggleDarkMode = () => {
   localStorage.setItem('theme', nextDark ? 'dark' : 'light')
 }
 
+const toggleErrorSimulation = () => {
+  isSimulatingError.value = !isSimulatingError.value
+  apiService.setSimulateError(isSimulatingError.value)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('simulate-error-changed', { detail: isSimulatingError.value }))
+  }
+}
+
 onMounted(() => {
   const savedTheme = localStorage.getItem('theme')
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
   applyTheme(savedTheme === 'dark' || (!savedTheme && prefersDark))
+  isSimulatingError.value = apiService.isSimulatingError()
 })
 
 const navLinks = [
@@ -86,6 +97,18 @@ const isActive = (path) => {
 
       <!-- Right Action Items -->
       <div class="hidden md:flex items-center gap-3">
+        <!-- API Test Simulation -->
+        <button
+          type="button"
+          @click="toggleErrorSimulation"
+          class="px-3 py-1 text-[11px] font-sans rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-ink-muted hover:text-ink dark:hover:text-canvas transition-colors flex items-center gap-2 cursor-pointer focus:outline-none"
+          :class="isSimulatingError && '!bg-red-500/10 !border-red-500/30 !text-red-600 dark:!text-red-400 font-semibold'"
+          title="Simulasi kegagalan MockAPI (status 500) untuk menguji penanganan error"
+        >
+          <span class="w-2 h-2 rounded-full" :class="isSimulatingError ? 'bg-red-500' : 'bg-emerald-500'"></span>
+          MockAPI: {{ isSimulatingError ? '500 Error' : '200 OK' }}
+        </button>
+
         <!-- Dark/Light Mode -->
         <button
           type="button"
@@ -163,7 +186,16 @@ const isActive = (path) => {
         {{ link.name }}
       </router-link>
 
-      <div class="pt-3">
+      <div class="pt-3 flex flex-col gap-2">
+        <button
+          type="button"
+          @click="toggleErrorSimulation"
+          class="py-2 px-3 text-xs rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-center font-sans flex items-center justify-center gap-2 cursor-pointer focus:outline-none"
+          :class="isSimulatingError ? '!bg-red-500/10 !border-red-500/30 !text-red-600 dark:!text-red-400 font-semibold' : 'text-ink-muted'"
+        >
+          <span class="w-2 h-2 rounded-full" :class="isSimulatingError ? 'bg-red-500' : 'bg-emerald-500'"></span>
+          MockAPI: {{ isSimulatingError ? '500 Error' : '200 OK' }}
+        </button>
         <router-link
           to="/contact"
           class="btn-multi-layer w-full inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-medium"
