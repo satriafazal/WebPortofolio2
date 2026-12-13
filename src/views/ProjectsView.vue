@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useProjectStore } from '@/stores/projects'
 import { useTeamStore } from '@/stores/team'
 import SearchBar from '@/components/common/SearchBar.vue'
+import ProjectFilter from '@/components/project/ProjectFilter.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
 import StateError from '@/components/common/StateError.vue'
@@ -55,15 +56,10 @@ const syncFromQuery = () => {
   } else {
     projectStore.setSelectedMemberId(null)
   }
-
-  if (typeof route.query.search === 'string') {
-    projectStore.setSearchQuery(route.query.search)
-  }
 }
 
 const onSimulateErrorChanged = () => {
   projectStore.fetchProjects()
-  teamStore.fetchMembers({ force: true })
 }
 
 onMounted(() => {
@@ -83,12 +79,6 @@ onUnmounted(() => {
 
 watch(() => route.query.member, () => {
   syncFromQuery()
-})
-
-watch(() => route.query.search, (newSearch) => {
-  if (typeof newSearch === 'string') {
-    projectStore.setSearchQuery(newSearch)
-  }
 })
 
 watch(() => route.query.page, (newPage) => {
@@ -119,24 +109,20 @@ const getSelectedMemberName = () => {
 
 const clearMemberFilter = () => {
   projectStore.setSelectedMemberId(null)
-  if (route.query.member) {
-    const nextQuery = { ...route.query }
-    delete nextQuery.member
-    router.replace({ query: nextQuery })
+  if (route.query.member || route.query.page) {
+    router.replace({ path: '/projects' })
   }
 }
 
-const resetAllFilters = () => {
+const handleResetAll = () => {
   projectStore.resetFilters()
-  if (route.query.search || route.query.member || route.query.page) {
-    router.replace({ path: '/projects' })
-  }
+  clearMemberFilter()
 }
 </script>
 
 <template>
   <div class="max-w-[1280px] mx-auto px-6 py-16 space-y-10">
-
+    
     <!-- Editorial Header Section -->
     <div class="max-w-3xl space-y-2 pb-2">
       <h1 class="text-3xl sm:text-5xl font-sans font-medium tracking-tightest text-ink dark:text-canvas">
@@ -147,10 +133,10 @@ const resetAllFilters = () => {
       </p>
     </div>
 
-    <!-- Active Member Filter Tag -->
+    <!-- Active Member Filter Tag (Jika diarahkan dari profil anggota) -->
     <div
       v-if="projectStore.selectedMemberId"
-      class="bg-surface-subtle dark:bg-[#181A20] border border-border rounded-full py-2 px-5 flex items-center justify-between text-xs font-sans"
+      class="bg-surface-subtle dark:bg-[#181A20] border border-[var(--color-border)] rounded-2xl sm:rounded-full py-2.5 px-4 sm:px-5 flex flex-wrap items-center justify-between gap-2 text-xs font-sans"
     >
       <div class="flex items-center gap-2">
         <span class="text-ink-muted">Filter Kontributor:</span>
@@ -166,7 +152,7 @@ const resetAllFilters = () => {
       </button>
     </div>
 
-    <!-- Search & Filter Controls -->
+    <!-- Search & Filter Controls (Editorial Minimalist Bar) -->
     <div class="space-y-4">
       <div class="max-w-md">
         <SearchBar
@@ -178,22 +164,11 @@ const resetAllFilters = () => {
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-        <div class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            v-for="cat in projectStore.categories"
-            :key="cat"
-            type="button"
-            class="px-4 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all duration-150 cursor-pointer border select-none"
-            :class="[
-              projectStore.selectedCategory.toLowerCase() === cat.toLowerCase()
-                ? 'bg-ink text-canvas dark:bg-canvas dark:text-ink border-ink dark:border-canvas shadow-subtle'
-                : 'bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted hover:text-ink dark:hover:text-canvas border-border hover:border-ink/20'
-            ]"
-            @click="projectStore.setSelectedCategory(cat)"
-          >
-            {{ cat }}
-          </button>
-        </div>
+        <ProjectFilter
+          :categories="projectStore.categories"
+          :active-category="projectStore.selectedCategory"
+          @select="projectStore.setSelectedCategory"
+        />
 
         <div class="text-xs font-sans text-ink-muted whitespace-nowrap self-end sm:self-auto">
           {{ projectStore.filteredProjects.length }} / {{ projectStore.totalProjectsCount }} Proyek
@@ -204,7 +179,6 @@ const resetAllFilters = () => {
     <!-- Error State -->
     <StateError
       v-if="projectStore.error"
-      title="Gagal Memuat Daftar Proyek"
       :message="projectStore.error"
       @retry="projectStore.fetchProjects"
     />
@@ -213,16 +187,15 @@ const resetAllFilters = () => {
     <StateLoading
       v-else-if="projectStore.loading"
       :count="6"
-      type="card"
     />
 
     <!-- Empty State -->
     <StateEmpty
       v-else-if="projectStore.isEmpty"
       title="Tidak Ada Proyek yang Cocok"
-      description="Tidak ditemukan proyek yang sesuai dengan kata kunci pencarian atau kategori yang dipilih."
-      action-text="Reset Filter"
-      @action="resetAllFilters"
+      description="Tidak ditemukan proyek yang cocok dengan kata kunci pencarian. Coba atur kembali pilihan kategori ke 'All'."
+      action-text="Reset Pencarian"
+      @action="handleResetAll"
     />
 
     <!-- Projects Grid + Pagination -->
@@ -239,17 +212,17 @@ const resetAllFilters = () => {
       <nav
         v-if="totalPages > 1"
         aria-label="Navigasi halaman proyek"
-        class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/50"
+        class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[var(--color-border)]"
       >
         <div class="text-xs font-sans text-ink-muted">
           Halaman {{ safePage }} dari {{ totalPages }}
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
           <button
             type="button"
             :disabled="safePage === 1"
-            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-border bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 cursor-pointer"
+            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
             @click="goToPage(safePage - 1)"
           >
             &larr; Sebelumnya
@@ -264,7 +237,7 @@ const resetAllFilters = () => {
             :class="[
               safePage === page
                 ? 'bg-ink text-canvas dark:bg-canvas dark:text-ink border-ink dark:border-canvas shadow-subtle'
-                : 'bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted hover:text-ink dark:hover:text-canvas border-border hover:border-ink/20'
+                : 'bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted hover:text-ink dark:hover:text-canvas border-[var(--color-border)] hover:border-ink/20 dark:hover:border-white/25'
             ]"
             @click="goToPage(page)"
           >
@@ -274,7 +247,7 @@ const resetAllFilters = () => {
           <button
             type="button"
             :disabled="safePage === totalPages"
-            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-border bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 cursor-pointer"
+            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
             @click="goToPage(safePage + 1)"
           >
             Berikutnya &rarr;
