@@ -16,7 +16,7 @@ defineProps({
     <div
       v-for="i in count"
       :key="i"
-      class="bg-surface dark:bg-[#181A20] border border-border rounded-card overflow-hidden shadow-card p-0 animate-pulse"
+      class="bg-surface dark:bg-[#181A20] border border-[var(--color-border)] rounded-card overflow-hidden shadow-card p-0 animate-pulse"
     >
       <!-- Image shimmer -->
       <div class="w-full h-48 animate-shimmer"></div>

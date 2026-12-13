@@ -24,7 +24,7 @@ defineEmits(['action'])
 </script>
 
 <template>
-  <div class="rounded-card border border-dashed border-border bg-surface-subtle dark:bg-[#181A20]/50 p-12 text-center max-w-md mx-auto my-10">
+  <div class="rounded-card border border-dashed border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20]/50 p-8 sm:p-12 text-center max-w-md mx-auto my-10">
     <div class="text-xs font-sans text-ink-muted uppercase tracking-widest mb-3">
       [ Null Data ]
     </div>
