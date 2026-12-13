@@ -39,7 +39,7 @@ onUnmounted(() => {
         Tim <span class="font-serif italic font-normal text-[1.1em]">Pengembang</span>
       </h1>
       <p class="text-sm text-ink-muted leading-relaxed font-sans max-w-xl">
-        Enam anggota dengan fokus keahlian dan proyek masing-masing.
+        Fokus keahlian dan proyek masing-masing anggota.
       </p>
     </div>
 

@@ -35,11 +35,16 @@ const detailTarget = computed(() => {
 </script>
 
 <template>
-  <div class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] overflow-hidden shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full">
+  <div
+    draggable="false"
+    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] overflow-hidden shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full select-none"
+    @dragstart.prevent
+  >
     
     <!-- Thumbnail 16:9 Clean Frame (Clickable) -->
     <router-link
       :to="detailTarget"
+      draggable="false"
       class="relative w-full aspect-video overflow-hidden bg-surface-muted dark:bg-[#20232A] block focus:outline-none cursor-pointer"
       :title="`Buka detail ${project.title}`"
     >
@@ -48,6 +53,7 @@ const detailTarget = computed(() => {
         :src="project.thumbnail"
         :alt="project.title"
         loading="lazy"
+        draggable="false"
         class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
         @error="imgError = true"
       />
@@ -79,7 +85,7 @@ const detailTarget = computed(() => {
 
       <!-- Title -->
       <h3 class="font-sans font-semibold text-base text-ink dark:text-canvas group-hover:text-ink-secondary dark:group-hover:text-white transition-colors line-clamp-1 mb-2">
-        <router-link :to="detailTarget" class="focus:outline-none">
+        <router-link :to="detailTarget" draggable="false" class="focus:outline-none">
           {{ project.title }}
         </router-link>
       </h3>
@@ -110,6 +116,7 @@ const detailTarget = computed(() => {
       <div class="mt-4 pt-3 flex items-center justify-between text-xs font-medium border-t border-[var(--color-border)]">
         <router-link
           :to="detailTarget"
+          draggable="false"
           class="inline-flex items-center gap-1.5 text-ink dark:text-canvas hover:underline focus:outline-none"
         >
           <span>Lihat Detail</span>

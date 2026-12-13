@@ -1,8 +1,7 @@
 <script setup>
-import { computed, reactive, ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProjectStore } from '@/stores/projects'
-import { useTeamStore } from '@/stores/team'
 import BaseButton from '@/components/common/BaseButton.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
 import StateLoading from '@/components/common/StateLoading.vue'
@@ -11,26 +10,31 @@ import StateEmpty from '@/components/common/StateEmpty.vue'
 
 const router = useRouter()
 const projectStore = useProjectStore()
-const teamStore = useTeamStore()
 
 const searchQuery = ref('')
-const avatarErrors = reactive({})
+const highlightedProjects = ref([])
 
-const highlightedProjects = computed(() =>
-  Array.isArray(projectStore.featuredProjects) ? projectStore.featuredProjects.slice(0, 3) : []
-)
+const pickRandomProjects = (list, count = 3) => {
+  if (!Array.isArray(list) || list.length === 0) return []
+  const pool = [...list]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
 
-const fetchHomeData = (forceTeam = false) => {
-  projectStore.fetchFeaturedProjects()
-  teamStore.fetchMembers({ force: forceTeam })
+const fetchHomeData = async () => {
+  await projectStore.fetchProjects()
+  highlightedProjects.value = pickRandomProjects(projectStore.projects, 3)
 }
 
 const onSimulateErrorChanged = () => {
-  fetchHomeData(true)
+  fetchHomeData()
 }
 
 onMounted(() => {
-  fetchHomeData(false)
+  fetchHomeData()
   if (typeof window !== 'undefined') {
     window.addEventListener('simulate-error-changed', onSimulateErrorChanged)
   }
@@ -50,15 +54,6 @@ const handleQuickSearch = () => {
   } else {
     router.push({ path: '/projects' })
   }
-}
-
-const getInitials = (name) => {
-  const clean = (name || '').trim()
-  if (!clean) return '?'
-  const parts = clean.split(/\s+/)
-  return parts.length > 1
-    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-    : clean.slice(0, 2).toUpperCase()
 }
 </script>
 
@@ -126,9 +121,6 @@ const getInitials = (name) => {
           <BaseButton to="/projects" size="md" variant="secondary">
             Jelajahi Semua Proyek
           </BaseButton>
-          <BaseButton to="/team" size="md" variant="outline">
-            Kenali 6 Anggota Tim
-          </BaseButton>
         </div>
 
       </div>
@@ -157,15 +149,15 @@ const getInitials = (name) => {
 
       <!-- Error State -->
       <StateError
-        v-if="projectStore.featuredError"
-        title="Gagal Memuat Highlight Proyek"
-        :message="projectStore.featuredError"
-        @retry="projectStore.fetchFeaturedProjects"
+        v-if="projectStore.error"
+        title="Gagal Memuat Sorotan Proyek"
+        :message="projectStore.error"
+        @retry="fetchHomeData"
       />
 
       <!-- Loading State Skeleton -->
       <StateLoading
-        v-else-if="projectStore.featuredLoading"
+        v-else-if="projectStore.loading"
         :count="3"
         type="card"
       />
@@ -173,8 +165,8 @@ const getInitials = (name) => {
       <!-- Empty State -->
       <StateEmpty
         v-else-if="highlightedProjects.length === 0"
-        title="Belum Ada Proyek Pilihan"
-        description="Belum ada proyek pilihan yang tersedia dari server API saat ini."
+        title="Belum Ada Proyek Tersedia"
+        description="Belum ada proyek yang tersedia dari server API saat ini."
         :show-action="false"
       />
 
@@ -189,10 +181,14 @@ const getInitials = (name) => {
 
     </section>
 
-    <!-- 3. Seksi Anggota Kelompok 2 -->
+    <!-- 3. Seksi CTA Tim Kelompok 2 -->
     <section class="max-w-[1280px] mx-auto px-6">
-      <div class="rounded-card border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] p-6 sm:p-12 shadow-card">
-        <div class="max-w-2xl mx-auto text-center space-y-3 mb-8">
+      <div
+        draggable="false"
+        class="rounded-card border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] p-8 sm:p-12 shadow-card text-center select-none"
+        @dragstart.prevent
+      >
+        <div class="max-w-2xl mx-auto space-y-3">
           <div class="text-xs font-mono uppercase tracking-wider text-ink-muted">
             Anggota Kelompok 2
           </div>
@@ -200,82 +196,11 @@ const getInitials = (name) => {
             Enam Anggota di Balik <span class="font-serif italic font-normal text-[1.1em]">Portofolio Ini</span>
           </h2>
           <p class="text-xs sm:text-sm text-ink-muted leading-relaxed font-sans">
-            Satria, Fahri, Dimas, Hakam, Alizha, dan Khansa &mdash; klik kartu anggota untuk melihat profil dan kontribusi masing-masing.
+            Kenali latar belakang, keahlian, serta kontribusi proyek masing-masing di halaman Tim Kami.
           </p>
         </div>
 
-        <!-- Error State Tim -->
-        <StateError
-          v-if="teamStore.error"
-          title="Gagal Memuat Daftar Anggota Tim"
-          :message="teamStore.error"
-          @retry="teamStore.fetchMembers({ force: true })"
-        />
-
-        <!-- Loading Skeleton Tim -->
-        <div v-else-if="teamStore.loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div
-            v-for="i in 6"
-            :key="i"
-            class="p-4 rounded-2xl border border-[var(--color-border)] bg-surface dark:bg-[#1E2027] animate-pulse space-y-3"
-          >
-            <div class="flex items-center justify-between">
-              <div class="w-9 h-9 rounded-full animate-shimmer"></div>
-              <div class="w-6 h-3 rounded-full animate-shimmer"></div>
-            </div>
-            <div class="h-4 rounded-full w-3/4 animate-shimmer"></div>
-            <div class="h-3 rounded-full w-full animate-shimmer"></div>
-          </div>
-        </div>
-
-        <!-- Empty State Tim -->
-        <StateEmpty
-          v-else-if="teamStore.members.length === 0"
-          title="Data Anggota Kosong"
-          description="Belum ada data anggota tim yang tersedia dari server API."
-          action-text="Muat Ulang"
-          @action="teamStore.fetchMembers({ force: true })"
-        />
-
-        <!-- Live Data Anggota dari API -->
-        <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <router-link
-            v-for="member in teamStore.members"
-            :key="member.id"
-            :to="`/team/${member.id}`"
-            class="group p-4 rounded-2xl border border-[var(--color-border)] bg-surface dark:bg-[#1E2027] hover:border-ink/25 dark:hover:border-white/25 hover:shadow-card transition-all text-left flex flex-col justify-between"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="w-9 h-9 rounded-full overflow-hidden border border-[var(--color-border)] bg-surface-muted dark:bg-[#252830] flex items-center justify-center shrink-0">
-                  <img
-                    v-if="member.avatar && !avatarErrors[member.id]"
-                    :src="member.avatar"
-                    :alt="member.name"
-                    loading="lazy"
-                    class="w-full h-full object-cover"
-                    @error="avatarErrors[member.id] = true"
-                  />
-                  <span v-else class="text-[11px] font-mono font-semibold text-ink-secondary dark:text-ink-muted">
-                    {{ getInitials(member.name) }}
-                  </span>
-                </div>
-                <span class="text-[11px] font-mono text-ink-muted">
-                  0{{ member.id }}
-                </span>
-              </div>
-
-              <div class="text-sm font-sans font-semibold text-ink dark:text-canvas line-clamp-1 group-hover:underline">
-                {{ member.name }}
-              </div>
-              <div v-if="member.role" class="mt-1 text-[11px] font-sans text-ink-muted line-clamp-2 leading-snug">
-                {{ member.role }}
-              </div>
-            </div>
-          </router-link>
-        </div>
-
-        <div class="pt-8 flex flex-wrap items-center justify-center gap-3">
+        <div class="pt-7 flex flex-wrap items-center justify-center gap-3">
           <BaseButton to="/team" size="md" variant="primary">
             Lihat Semua Profil Tim
           </BaseButton>

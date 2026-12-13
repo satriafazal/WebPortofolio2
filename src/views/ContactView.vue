@@ -7,30 +7,6 @@ import BaseModal from '@/components/common/BaseModal.vue'
 
 const teamStore = useTeamStore()
 
-const teamLinks = [
-  {
-    key: 'email',
-    label: 'Email',
-    value: 'kelompok2@ui-lanjut.dev',
-    href: 'mailto:kelompok2@ui-lanjut.dev',
-    external: false
-  },
-  {
-    key: 'github',
-    label: 'GitHub',
-    value: 'github.com/satriafazal/WebPortofolio2',
-    href: 'https://github.com/satriafazal/WebPortofolio2',
-    external: true
-  },
-  {
-    key: 'linkedin',
-    label: 'LinkedIn',
-    value: 'linkedin.com',
-    href: 'https://www.linkedin.com',
-    external: true
-  }
-]
-
 const avatarErrors = reactive({})
 
 const fetchMembers = (force = false) => {
@@ -450,70 +426,22 @@ const handleSubmit = async () => {
         </form>
       </section>
 
-      <!-- Kolom Kanan: Info Kontak & Tautan Profesional Tim + Kontak Anggota -->
+      <!-- Kolom Kanan: Kontak Anggota -->
       <aside class="lg:col-span-5 space-y-6">
 
-        <!-- Kartu 1: Info Kontak & Tautan Profesional Tim -->
-        <div class="bg-surface-subtle dark:bg-[#181A20] p-6 sm:p-8 rounded-card border border-[var(--color-border)] shadow-card space-y-5">
-          <div class="space-y-1">
-            <h2 class="text-base font-sans font-semibold text-ink dark:text-canvas">
-              Kontak &amp; Tautan Tim
-            </h2>
-            <p class="text-xs font-sans text-ink-muted leading-relaxed">
-              Email resmi, repositori kode sumber, dan tautan profesional Kelompok 2.
-            </p>
-          </div>
-
-          <div class="space-y-2.5 font-sans">
-            <a
-              v-for="item in teamLinks"
-              :key="item.key"
-              :href="item.href"
-              :target="item.external ? '_blank' : undefined"
-              :rel="item.external ? 'noopener noreferrer' : undefined"
-              class="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 transition"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-surface-muted dark:bg-[#282C35] border border-[var(--color-border)] flex items-center justify-center text-ink dark:text-canvas shrink-0">
-                  <!-- Email Icon -->
-                  <svg v-if="item.key === 'email'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <!-- GitHub Icon -->
-                  <svg v-else-if="item.key === 'github'" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                  </svg>
-                  <!-- LinkedIn Icon -->
-                  <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                  </svg>
-                </div>
-
-                <div class="min-w-0">
-                  <div class="text-[11px] font-sans uppercase tracking-wider text-ink-muted">
-                    {{ item.label }}
-                  </div>
-                  <div class="text-xs sm:text-sm font-medium text-ink dark:text-canvas truncate group-hover:underline">
-                    {{ item.value }}
-                  </div>
-                </div>
-              </div>
-
-              <span class="text-xs text-ink-muted group-hover:text-ink dark:group-hover:text-canvas transition shrink-0" aria-hidden="true">
-                {{ item.external ? '↗' : '→' }}
-              </span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Kartu 2: Kontak langsung per anggota -->
-        <div class="bg-surface-subtle dark:bg-[#181A20] p-6 sm:p-8 rounded-card border border-[var(--color-border)] shadow-card space-y-5">
+        <!-- Kontak langsung per anggota -->
+        <div
+          draggable="false"
+          class="bg-surface-subtle dark:bg-[#181A20] p-6 sm:p-8 rounded-card border border-[var(--color-border)] shadow-card space-y-5 select-none"
+          @dragstart.prevent
+        >
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-base font-sans font-semibold text-ink dark:text-canvas">
               Kontak Anggota
             </h3>
             <router-link
               to="/team"
+              draggable="false"
               class="text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas transition"
             >
               Profil Tim &rarr;
@@ -553,10 +481,12 @@ const handleSubmit = async () => {
             <div
               v-for="member in teamStore.members"
               :key="member.id"
+              draggable="false"
               class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)]"
             >
               <router-link
                 :to="`/team/${member.id}`"
+                draggable="false"
                 class="flex items-center gap-3 min-w-0 group"
               >
                 <div class="w-9 h-9 rounded-full overflow-hidden border border-[var(--color-border)] bg-surface-muted dark:bg-[#282C35] flex items-center justify-center shrink-0">
@@ -565,6 +495,7 @@ const handleSubmit = async () => {
                     :src="member.avatar"
                     :alt="member.name"
                     loading="lazy"
+                    draggable="false"
                     class="w-full h-full object-cover"
                     @error="avatarErrors[member.id] = true"
                   />
@@ -588,6 +519,7 @@ const handleSubmit = async () => {
                   :href="`mailto:${member.email}`"
                   :title="member.email"
                   :aria-label="`Email ${member.name}`"
+                  draggable="false"
                   class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   Email
@@ -598,6 +530,7 @@ const handleSubmit = async () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   :aria-label="`GitHub ${member.name}`"
+                  draggable="false"
                   class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   GH
@@ -608,6 +541,7 @@ const handleSubmit = async () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   :aria-label="`LinkedIn ${member.name}`"
+                  draggable="false"
                   class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   LI
