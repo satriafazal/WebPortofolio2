@@ -85,7 +85,11 @@ const memberProjects = computed(() => {
     <div v-else-if="member" class="space-y-12">
 
       <!-- Member Header Profile Box -->
-      <div class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-8 sm:p-12 shadow-card">
+      <div
+        draggable="false"
+        class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-8 sm:p-12 shadow-card select-none"
+        @dragstart.prevent
+      >
         <div class="flex flex-col md:flex-row items-start md:items-center gap-8">
 
           <!-- Large Avatar -->
@@ -94,6 +98,7 @@ const memberProjects = computed(() => {
               v-if="member.avatar && !avatarError"
               :src="member.avatar"
               :alt="member.name"
+              draggable="false"
               class="w-full h-full object-cover"
               @error="avatarError = true"
             />
@@ -136,6 +141,7 @@ const memberProjects = computed(() => {
             <a
               v-if="member.email"
               :href="`mailto:${member.email}`"
+              draggable="false"
               class="px-5 py-2.5 rounded-full bg-ink text-canvas dark:bg-canvas dark:text-ink text-center font-medium hover:opacity-90 transition"
             >
               Kirim Email
@@ -145,6 +151,7 @@ const memberProjects = computed(() => {
               :href="member.github"
               target="_blank"
               rel="noopener noreferrer"
+              draggable="false"
               class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
             >
               GitHub Profil &rarr;
@@ -154,6 +161,7 @@ const memberProjects = computed(() => {
               :href="member.linkedin"
               target="_blank"
               rel="noopener noreferrer"
+              draggable="false"
               class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
             >
               LinkedIn &rarr;

@@ -1,5 +1,6 @@
 <script setup>
 import AppNavbar from '@/components/layout/AppNavbar.vue'
+import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 </script>
 
@@ -10,6 +11,9 @@ import AppFooter from '@/components/layout/AppFooter.vue'
 
     <!-- Offset fixed navbar: pt-16 -->
     <div class="pt-16 flex-grow flex flex-col">
+      <!-- Sticky Breadcrumb -->
+      <AppBreadcrumb />
+
       <main class="flex-grow">
         <router-view />
       </main>

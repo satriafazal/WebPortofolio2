@@ -23,6 +23,7 @@ defineEmits(['select'])
       v-for="cat in categories"
       :key="cat"
       type="button"
+      draggable="false"
       :aria-pressed="(activeCategory || 'All').toLowerCase() === String(cat).toLowerCase()"
       class="px-4 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all duration-150 cursor-pointer border select-none"
       :class="[
@@ -31,6 +32,7 @@ defineEmits(['select'])
           : 'bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted hover:text-ink dark:hover:text-canvas border-[var(--color-border)] hover:border-ink/20 dark:hover:border-white/25'
       ]"
       @click="$emit('select', cat)"
+      @dragstart.prevent
     >
       {{ cat }}
     </button>

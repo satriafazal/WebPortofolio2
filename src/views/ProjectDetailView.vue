@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useProjectStore } from '@/stores/projects'
 import { useTeamStore } from '@/stores/team'
@@ -12,15 +12,20 @@ const projectStore = useProjectStore()
 const teamStore = useTeamStore()
 
 const activeImageIndex = ref(0)
+const imageError = ref(false)
+const thumbErrors = reactive({})
 
 const getMemberId = (name) => {
   if (!name) return null
-  const m = teamStore.members.find(t => (t.name || '').toLowerCase() === name.toLowerCase())
+  const normalized = String(name).trim().toLowerCase()
+  const m = teamStore.members.find(t => (t.name || '').trim().toLowerCase() === normalized)
   return m ? m.id : null
 }
 
 const fetchDetail = () => {
   activeImageIndex.value = 0
+  imageError.value = false
+  Object.keys(thumbErrors).forEach(k => delete thumbErrors[k])
   projectStore.fetchProjectById(route.params.id)
 }
 
@@ -47,17 +52,19 @@ watch(() => route.params.id, () => {
   fetchDetail()
 })
 
+watch(activeImageIndex, () => {
+  imageError.value = false
+})
+
 const project = computed(() => projectStore.currentProject)
 
 const leadInitials = computed(() => {
   const name = (project.value?.leadMemberName || '').trim()
   if (!name) return '?'
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(n => n[0])
-    .join('')
-    .toUpperCase()
+  const parts = name.split(/\s+/)
+  return parts.length > 1
+    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    : parts[0].slice(0, 2).toUpperCase()
 })
 
 const isValidExternalUrl = (url) => {
@@ -94,12 +101,29 @@ const liveButtonLabel = computed(() => {
   return 'Kunjungi Proyek'
 })
 
-const activeImage = computed(() => {
-  if (!project.value) return ''
-  if (project.value.gallery && project.value.gallery.length > 0) {
-    return project.value.gallery[activeImageIndex.value] || project.value.thumbnail
+const galleryImages = computed(() => {
+  if (!project.value) return []
+  const rawGallery = Array.isArray(project.value.gallery) ? project.value.gallery : []
+  const cleaned = rawGallery
+    .map(url => (typeof url === 'string' ? url.trim() : ''))
+    .filter(Boolean)
+
+  const thumb = typeof project.value.thumbnail === 'string' ? project.value.thumbnail.trim() : ''
+  if (thumb && !cleaned.includes(thumb)) {
+    cleaned.unshift(thumb)
   }
-  return project.value.thumbnail
+
+  return cleaned
+})
+
+const activeImage = computed(() => {
+  if (galleryImages.value.length === 0) return ''
+  return galleryImages.value[activeImageIndex.value] || galleryImages.value[0] || ''
+})
+
+const errorTitle = computed(() => {
+  const msg = (projectStore.detailError || '').toLowerCase()
+  return msg.includes('tidak ditemukan') ? 'Proyek Tidak Ditemukan' : 'Gagal Memuat Detail Proyek'
 })
 
 const backTarget = computed(() => {
@@ -134,7 +158,7 @@ const backTarget = computed(() => {
     <!-- Error State -->
     <StateError
       v-if="projectStore.detailError"
-      title="Gagal Memuat Detail Proyek"
+      :title="errorTitle"
       :message="projectStore.detailError"
       @retry="fetchDetail"
     />
@@ -174,37 +198,47 @@ const backTarget = computed(() => {
         </h1>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4">
-          <router-link
-            v-if="project.leadMemberId"
-            :to="`/team/${project.leadMemberId}`"
-            class="flex items-center gap-3 group focus:outline-none"
-            title="Buka Profil Anggota"
+          <component
+            :is="project.leadMemberId ? 'router-link' : 'div'"
+            v-if="project.leadMemberId || project.leadMemberName"
+            :to="project.leadMemberId ? `/team/${project.leadMemberId}` : undefined"
+            draggable="false"
+            class="flex items-center gap-3 group focus:outline-none select-none"
+            :title="project.leadMemberId ? 'Buka Profil Anggota' : undefined"
+            @dragstart.prevent
           >
-            <div class="w-9 h-9 rounded-full bg-surface-subtle dark:bg-[#20232A] border border-border flex items-center justify-center font-sans text-xs font-semibold text-ink dark:text-canvas group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-full bg-surface-subtle dark:bg-[#20232A] border border-[var(--color-border)] flex items-center justify-center font-sans text-xs font-semibold text-ink dark:text-canvas group-hover:scale-105 transition-transform">
               {{ leadInitials }}
             </div>
             <div>
               <div class="text-[11px] font-sans text-ink-muted">Pengembang</div>
-              <div class="text-sm font-sans font-medium text-ink dark:text-canvas group-hover:underline">{{ project.leadMemberName }}</div>
+              <div
+                class="text-sm font-sans font-medium text-ink dark:text-canvas"
+                :class="project.leadMemberId && 'group-hover:underline'"
+              >
+                {{ project.leadMemberName }}
+              </div>
             </div>
-          </router-link>
+          </component>
 
           <!-- Action Buttons -->
-          <div v-if="hasGithubUrl || hasLiveUrl" class="flex items-center gap-2.5">
+          <div v-if="hasGithubUrl || hasLiveUrl" class="flex items-center gap-2.5 select-none" @dragstart.prevent>
             <a
               v-if="hasGithubUrl"
               :href="project.githubUrl.trim()"
               target="_blank"
               rel="noopener noreferrer"
-              class="px-4 py-2 text-xs font-sans rounded-full border border-border text-ink dark:text-canvas hover:border-ink/40 transition"
+              draggable="false"
+              class="px-4 py-2 text-xs font-sans rounded-full border border-[var(--color-border)] text-ink dark:text-canvas hover:border-ink/40 dark:hover:border-white/30 transition"
             >
-              Repositori &rarr;
+              GitHub Repo
             </a>
             <a
               v-if="hasLiveUrl"
               :href="project.liveUrl.trim()"
               target="_blank"
               rel="noopener noreferrer"
+              draggable="false"
               class="btn-multi-layer px-5 py-2 text-xs font-sans rounded-full"
             >
               {{ liveButtonLabel }} &rarr;
@@ -214,42 +248,84 @@ const backTarget = computed(() => {
       </div>
 
       <!-- Visual Preview -->
-      <div v-if="activeImage" class="space-y-4">
-        <div class="w-full aspect-[16/9] md:aspect-[21/9] rounded-card overflow-hidden bg-surface-muted dark:bg-[#181A20] border border-border shadow-card">
+      <div class="space-y-4 select-none" draggable="false" @dragstart.prevent>
+        <div class="w-full aspect-[16/9] md:aspect-[21/9] rounded-card overflow-hidden bg-surface-muted dark:bg-[#181A20] border border-[var(--color-border)] shadow-card">
           <img
+            v-if="activeImage && !imageError"
             :src="activeImage"
             :alt="project.title"
+            draggable="false"
             class="w-full h-full object-cover transition-opacity duration-200"
+            @error="imageError = true"
           />
+          <div
+            v-else
+            class="w-full h-full flex flex-col items-center justify-center gap-2 px-6 text-center bg-surface-subtle dark:bg-[#181A20]"
+          >
+            <span v-if="project.category" class="text-[11px] font-mono uppercase tracking-widest text-ink-muted">
+              {{ project.category }}
+            </span>
+            <span class="text-lg sm:text-2xl font-sans font-medium text-ink dark:text-canvas max-w-xl">
+              {{ project.title }}
+            </span>
+            <span class="text-xs font-sans text-ink-muted">
+              Pratinjau visual proyek belum tersedia
+            </span>
+          </div>
         </div>
 
-        <div v-if="project.gallery && project.gallery.length > 1" class="flex gap-3 overflow-x-auto pb-1">
+        <!-- Thumbnails -->
+        <div v-if="galleryImages.length > 1" class="flex gap-3 overflow-x-auto pb-1">
           <button
-            v-for="(img, idx) in project.gallery"
+            v-for="(img, idx) in galleryImages"
             :key="idx"
             type="button"
-            class="w-24 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all"
+            class="w-24 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all bg-surface-muted dark:bg-[#181A20]"
             :class="activeImageIndex === idx ? 'border-ink dark:border-canvas scale-102' : 'border-transparent opacity-50 hover:opacity-100'"
             @click="activeImageIndex = idx"
           >
-            <img :src="img" alt="Thumbnail" class="w-full h-full object-cover" />
+            <img
+              v-if="!thumbErrors[idx]"
+              :src="img"
+              :alt="`Thumbnail ${idx + 1} ${project.title}`"
+              draggable="false"
+              class="w-full h-full object-cover"
+              @error="thumbErrors[idx] = true"
+            />
+            <span v-else class="w-full h-full flex items-center justify-center text-[10px] font-mono text-ink-muted">
+              0{{ idx + 1 }}
+            </span>
           </button>
         </div>
       </div>
 
-      <!-- Content Grid -->
+      <!-- Content Grid (Asymmetric Editorial Layout) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-4">
+
+        <!-- Main Column (Col 8) -->
         <div class="lg:col-span-8 space-y-10">
 
+          <!-- Tujuan Proyek -->
+          <div v-if="project.summary" class="space-y-3">
+            <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
+              Tujuan Proyek
+            </h2>
+            <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1">
+              {{ project.summary }}
+            </p>
+          </div>
+
+          <!-- Latar Belakang -->
           <div v-if="project.description" class="space-y-3">
             <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
-              Tentang Proyek
+              Latar Belakang
             </h2>
             <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1">
               {{ project.description }}
             </p>
           </div>
 
+          <!-- Fitur Utama -->
           <div v-if="project.features?.length" class="space-y-4">
             <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
               Fitur Utama
@@ -258,14 +334,15 @@ const backTarget = computed(() => {
               <div
                 v-for="(feat, idx) in project.features"
                 :key="idx"
-                class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-subtle dark:bg-[#181A20] border border-border text-xs sm:text-sm text-ink dark:text-canvas font-sans"
+                class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-subtle dark:bg-[#181A20] border border-[var(--color-border)] text-xs sm:text-sm text-ink dark:text-canvas font-sans"
               >
-                <span class="font-sans text-xs text-ink-muted mt-0.5">0{{ idx + 1 }}</span>
+                <span class="font-sans text-xs text-ink-muted mt-0.5">{{ String(idx + 1).padStart(2, '0') }}</span>
                 <span>{{ feat }}</span>
               </div>
             </div>
           </div>
 
+          <!-- Kontributor -->
           <div v-if="project.contributors?.length" class="space-y-4">
             <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
               Kontributor
@@ -274,20 +351,23 @@ const backTarget = computed(() => {
               <div
                 v-for="(contributor, idx) in project.contributors"
                 :key="idx"
-                class="flex items-center justify-between p-3.5 rounded-xl bg-surface dark:bg-[#181A20] border border-border/40"
+                draggable="false"
+                class="flex items-center justify-between p-3.5 rounded-xl bg-surface dark:bg-[#181A20] border border-[var(--color-border)] select-none"
+                @dragstart.prevent
               >
                 <div class="flex items-center gap-3">
                   <span class="w-2 h-2 rounded-full bg-ink dark:bg-canvas"></span>
                   <component
                     :is="getMemberId(contributor.name) ? 'router-link' : 'span'"
                     :to="getMemberId(contributor.name) ? `/team/${getMemberId(contributor.name)}` : undefined"
+                    :draggable="getMemberId(contributor.name) ? 'false' : undefined"
                     class="text-sm font-sans font-medium text-ink dark:text-canvas"
                     :class="getMemberId(contributor.name) && 'hover:underline focus:outline-none cursor-pointer'"
                   >
                     {{ contributor.name }}
                   </component>
                 </div>
-                <span class="text-xs font-sans text-ink-muted">
+                <span v-if="contributor.role" class="text-xs font-sans text-ink-muted">
                   {{ contributor.role }}
                 </span>
               </div>
@@ -296,8 +376,16 @@ const backTarget = computed(() => {
 
         </div>
 
+        <!-- Sidebar (Col 4) -->
         <div class="lg:col-span-4 space-y-6">
-          <div class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border p-6 space-y-3 shadow-card">
+
+          <!-- Tech Stack -->
+          <div
+            v-if="project.techStack?.length"
+            draggable="false"
+            class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-[var(--color-border)] p-6 space-y-3 shadow-card select-none"
+            @dragstart.prevent
+          >
             <div class="text-xs font-sans text-ink-muted uppercase tracking-wider">
               Tech Stack
             </div>
@@ -311,7 +399,9 @@ const backTarget = computed(() => {
               </BaseBadge>
             </div>
           </div>
+
         </div>
+
       </div>
 
     </div>

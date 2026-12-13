@@ -14,11 +14,29 @@ export const useProjectStore = defineStore('projects', {
     detailError: null,
     searchQuery: '',
     selectedCategory: 'All',
-    selectedMemberId: null,
-    categories: ['All', 'Web Application', 'Mobile App', 'UI/UX Design', 'AI & Data', 'Cloud & IoT']
+    selectedMemberId: null
   }),
 
   getters: {
+    /**
+     * Daftar kategori dinamis dari data proyek MockAPI (selalu diawali 'All')
+     */
+    categories: (state) => {
+      const seen = new Set(['all'])
+      const list = ['All']
+
+      for (const project of state.projects) {
+        const raw = typeof project?.category === 'string' ? project.category.trim() : ''
+        if (!raw) continue
+        const key = raw.toLowerCase()
+        if (!seen.has(key)) {
+          seen.add(key)
+          list.push(raw)
+        }
+      }
+
+      return list
+    },
     /**
      * Filter proyek reaktif berdasarkan query pencarian dan kategori
      */
@@ -26,8 +44,9 @@ export const useProjectStore = defineStore('projects', {
       let result = state.projects
 
       if (state.selectedCategory && state.selectedCategory !== 'All') {
+        const targetCategory = state.selectedCategory.trim().toLowerCase()
         result = result.filter(
-          p => (p.category || '').toLowerCase() === state.selectedCategory.toLowerCase()
+          p => (p.category || '').trim().toLowerCase() === targetCategory
         )
       }
 
@@ -68,6 +87,12 @@ export const useProjectStore = defineStore('projects', {
       try {
         const res = await apiService.getProjects()
         this.projects = res.data || []
+        const hasSelected = this.categories.some(
+          c => c.toLowerCase() === (this.selectedCategory || 'All').toLowerCase()
+        )
+        if (!hasSelected) {
+          this.selectedCategory = 'All'
+        }
       } catch (err) {
         this.projects = []
         this.error = err.message || 'Gagal memuat daftar proyek dari server.'

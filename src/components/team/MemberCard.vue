@@ -26,12 +26,17 @@ const initials = computed(() => {
 </script>
 
 <template>
-  <div class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] p-5 sm:p-7 shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full text-left">
+  <div
+    draggable="false"
+    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] p-5 sm:p-7 shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full text-left select-none"
+    @dragstart.prevent
+  >
     
     <!-- Top: Avatar -->
     <div class="mb-4 sm:mb-5">
       <router-link
         :to="`/team/${member.id}`"
+        draggable="false"
         class="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-[var(--color-border)] shadow-subtle bg-surface-muted dark:bg-[#20232A] flex items-center justify-center focus:outline-none group/avatar cursor-pointer"
         title="Buka Profil Anggota"
       >
@@ -40,6 +45,7 @@ const initials = computed(() => {
           :src="member.avatar"
           :alt="member.name"
           loading="lazy"
+          draggable="false"
           class="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform"
           @error="imgError = true"
         />
@@ -56,6 +62,7 @@ const initials = computed(() => {
     <h3 class="font-sans font-semibold text-base sm:text-lg text-ink dark:text-canvas mb-1 line-clamp-1">
       <router-link
         :to="`/team/${member.id}`"
+        draggable="false"
         class="hover:underline focus:outline-none"
       >
         {{ member.name }}
@@ -88,6 +95,7 @@ const initials = computed(() => {
     <div class="pt-4 border-t border-[var(--color-border)] flex items-center justify-between gap-2">
       <router-link
         :to="`/team/${member.id}`"
+        draggable="false"
         class="text-xs font-medium text-ink dark:text-canvas hover:underline inline-flex items-center gap-1.5 focus:outline-none font-sans"
       >
         <span>Lihat Profil</span>
@@ -103,6 +111,7 @@ const initials = computed(() => {
           target="_blank"
           rel="noopener noreferrer"
           :aria-label="`GitHub ${member.name}`"
+          draggable="false"
           class="hover:text-ink dark:hover:text-canvas transition focus:outline-none"
         >
           GH
@@ -114,6 +123,7 @@ const initials = computed(() => {
           target="_blank"
           rel="noopener noreferrer"
           :aria-label="`LinkedIn ${member.name}`"
+          draggable="false"
           class="hover:text-ink dark:hover:text-canvas transition focus:outline-none"
         >
           LI
