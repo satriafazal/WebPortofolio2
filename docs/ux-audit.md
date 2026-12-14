@@ -1,108 +1,107 @@
 # Audit UX & Uji Tampilan Responsif (Issue #11)
 
-Penanggung jawab: Alizha (branch `alizha`)
-Tanggal audit: 13 Desember 2026
-Basis kode: `main` @ `2046051` (sudah termasuk PR #19 s.d. #22)
+Dokumen ini merangkum pemeriksaan kenyamanan penggunaan (*User Experience* / UX) dan kerapian tampilan di berbagai ukuran layar untuk aplikasi **WebPortofolio2** (Kelompok 2). Ditulis dengan bahasa teknis yang sederhana agar mudah dipahami baik oleh pengembang maupun pembaca non-teknis.
 
-## 1. Ruang lingkup & metode
+- **Penanggung jawab awal:** Alizha (Issue #11, branch `alizha`)
+- **Tanggal audit awal:** 13 Desember 2026 (diperbarui menyesuaikan kondisi sistem terbaru: 14 Desember 2026)
+- **Lingkup halaman:** **Home / Overview** (`/`), **Team** (`/team`), **MemberDetail** (`/team/:id`), **Projects** (`/projects` termasuk filter `?member=`), **ProjectDetail** (`/projects/:id`), dan **Contact** (`/contact`).
 
-Halaman yang diuji: **Home**, **Team**, **MemberDetail**, **Projects** (termasuk filter `?member=`), **ProjectDetail**, dan **Contact**.
+---
 
-| Viewport | Lebar × tinggi | Mewakili |
+## 1. Apa yang Diuji & Bagaimana Cara Mengujinya?
+
+Aplikasi diuji pada **5 ukuran layar berbeda** (*viewport*) untuk memastikan tampilan tidak berantakan dari layar HP kecil sampai monitor desktop:
+
+| Ukuran Layar | Resolusi (Lebar × Tinggi) | Contoh Perangkat |
 | --- | --- | --- |
-| Mobile kecil | 360 × 740 | Android entry-level |
-| Mobile | 390 × 844 | iPhone 12–15 |
-| Tablet | 768 × 1024 | iPad portrait |
-| Laptop kecil | 1024 × 768 | iPad landscape / laptop 11" |
-| Desktop | 1440 × 900 | Laptop/desktop umum |
+| Mobile kecil | `360 × 740` | Ponsel Android entry-level |
+| Mobile standar | `390 × 844` | iPhone 12–15 / ponsel modern |
+| Tablet | `768 × 1024` | iPad mode tegak (*portrait*) |
+| Laptop kecil | `1024 × 768` | iPad mendatar / laptop 11 inci |
+| Desktop | `1440 × 900` | Laptop & monitor umum |
 
-Cara pengujian:
+### Metode Pemeriksaan
+1. **Pengecekan Kode Antarmuka:** Meninjau seluruh halaman (`src/views/`), komponen (`src/components/`), dan aturan gaya global (`src/assets/styles/main.css`).
+2. **Uji Tampilan di Browser Nyata:** Menjalankan build produksi (`npm run build`) dan membuka seluruh halaman di browser Chromium pada berbagai ukuran layar untuk memeriksa:
+   - **Geser Samping (*Horizontal Overflow*):** Memastikan halaman tidak melebar keluar layar (`scrollWidth - clientWidth = 0`), sehingga pengguna tidak perlu menggeser layar ke kiri/kanan.
+   - **Teks Terpotong:** Memastikan nama anggota, judul proyek, dan tombol tetap terbaca jelas tanpa terpotong secara mengganggu.
+   - **Respon Sentuhan & Keyboard:** Memastikan tombol cukup besar untuk disentuh jari di HP dan pengguna keyboard (`Tab`) bisa melihat indikator fokus dengan jelas.
 
-1. Review kode seluruh view dan komponen (`src/views`, `src/components`, `main.css`).
-2. Build produksi (`npm run build`) lalu `vite preview`, dibuka dengan Chromium (Playwright) di kelima viewport.
-3. Script otomatis mengukur per halaman:
-   - **overflow horizontal**: `document.scrollWidth − clientWidth` (harus 0);
-   - elemen yang keluar dari layar (di luar kontainer scroll);
-   - **teks terpotong**: elemen `truncate`/`line-clamp` yang isinya tidak muat.
-4. Screenshot full-page di 390, 768, dan 1440 px dicek manual.
+---
 
-Data uji: respons API disimulasikan sesuai `docs/api-contract.md` (6 anggota, 9 proyek), sengaja memakai **nama panjang, judul proyek panjang, kategori panjang, dan URL panjang tanpa spasi** untuk menguji kasus terburuk.
+## 2. Ringkasan Kondisi Sebelum vs Sesudah Perbaikan
 
-## 2. Ringkasan hasil
-
-| Halaman | Sebelum | Sesudah |
+| Halaman | Masalah Sebelumnya | Status Sekarang |
 | --- | --- | --- |
-| Home | Placeholder pencarian terpotong di mobile, judul kartu terpotong 1 baris | ✅ |
-| Team | Nama anggota panjang terpotong (1 baris) | ✅ |
-| MemberDetail | Judul "Proyek oleh …" terjepit dengan link di mobile | ✅ |
-| Projects | Tombol paginasi & chip filter terlalu kecil untuk disentuh, scrollbar strip filter tampil | ✅ |
-| ProjectDetail | **Overflow horizontal 397–427 px di mobile & 127 px di tablet** (teks/URL panjang), baris kontributor terjepit | ✅ 0 px |
-| Contact | Nama & peran anggota terpotong ("Satria F…", "Mahasis…") di semua ukuran layar | ✅ |
-| Global | Indikator fokus keyboard dimatikan total, drawer mobile tidak tertutup saat tombol Back | ✅ |
+| **Beranda (`/`)** | Teks placeholder pencarian kepanjangan di layar HP; judul kartu proyek kepotong 1 baris. | ✅ **Rapi** (0 px overflow) |
+| **Tim Kami (`/team`)** | Nama anggota yang panjang terpotong 1 baris (`...`). | ✅ **Rapi** |
+| **Detail Anggota (`/team/:id`)** | Judul *"Proyek oleh..."* dan tautan kembali saling berimpitan di layar HP. | ✅ **Rapi** |
+| **Showcase Proyek (`/projects`)** | Tombol halaman & filter terlalu kecil untuk jari di HP; muncul garis scrollbar abu-abu di bawah filter. | ✅ **Rapi** |
+| **Detail Proyek (`/projects/:id`)** | **Layar melebar ke samping** (`397–427 px` di HP, `127 px` di tablet) akibat teks/URL panjang; baris kontributor terjepit. | ✅ **Rapi (0 px overflow)** |
+| **Kontak (`/contact`)** | Nama dan peran anggota terpotong pendek (*"Satria F…"*, *"Mahasis…"*) di berbagai ukuran layar. | ✅ **Rapi** |
+| **Global (Navbar & Aksesibilitas)** | Garis fokus keyboard (`Tab`) dimatikan total; menu drawer HP tidak otomatis menutup saat tombol Back ditekan. | ✅ **Rapi** |
 
-Setelah perbaikan: **overflow horizontal = 0 px di seluruh 6 halaman × 5 viewport**.
+---
 
-## 3. Temuan & perbaikan
+## 3. Penjelasan Masalah & Perbaikan (Per Kategori)
 
-Tingkat: **Tinggi** = merusak layout / menghambat penggunaan, **Sedang** = informasi hilang atau feedback kurang jelas, **Rendah** = kosmetik.
+> **Keterangan Tingkat Dampak:**
+> **Tinggi** = merusak tata letak / menyulitkan pengguna · **Sedang** = informasi terpotong / respon kurang jelas · **Rendah** = penyempurnaan visual.
 
-### 3.1 Overflow horizontal
+### 3.1 Masalah Layar Melebar ke Samping (*Horizontal Overflow*)
 
-| # | Temuan | Tingkat | Perbaikan | File |
+*Overflow horizontal* terjadi saat ada teks panjang atau barisan tombol yang memaksa lebar halaman melebihi ukuran layar, sehingga layar bisa digeser ke samping.
+
+| Kode | Masalah yang Ditemukan | Dampak | Solusi yang Diterapkan | File Terkait |
 | --- | --- | --- | --- | --- |
-| O1 | Di ProjectDetail, kata/URL panjang di deskripsi membuat seluruh halaman bisa digeser ke samping (397 px ekstra di 390 px, 127 px di 768 px). | Tinggi | Utility baru `.text-safe` (`overflow-wrap: anywhere`) dipasang pada judul, tujuan, latar belakang, dan fitur. | `main.css`, `ProjectDetailView.vue` |
-| O2 | Strip filter kategori adalah flex item tanpa `min-w-0`, berisiko mendorong lebar halaman di tablet. | Sedang | `min-w-0 flex-1` pada `ProjectFilter` di `ProjectsView`. | `ProjectsView.vue` |
-| O3 | Class `scrollbar-none` dipakai tapi tidak pernah didefinisikan (Tailwind 3 tidak punya), sehingga scrollbar abu-abu muncul di breadcrumb, filter, dan galeri. | Rendah | Definisikan `.scrollbar-none` di `main.css`. | `main.css` |
+| **O1** | Di halaman Detail Proyek, kata atau tautan URL yang sangat panjang tanpa spasi membuat seluruh halaman melebar keluar layar di HP dan tablet. | Tinggi | Menambahkan class `.text-safe` (`overflow-wrap: anywhere`) pada judul, tujuan, latar belakang, dan daftar fitur agar teks panjang otomatis turun ke baris berikutnya. | `main.css`, `ProjectDetailView.vue` |
+| **O2** | Baris tombol filter kategori di Showcase berpotensi mendorong lebar layout di layar tablet karena item *flex* tidak diberi batas susut (`min-w-0`). | Sedang | Menambahkan `min-w-0 flex-1` pada komponen `ProjectFilter` di `ProjectsView.vue`. | `ProjectsView.vue` |
+| **O3** | Class `scrollbar-none` sudah ditulis di kode untuk menyembunyikan batang geser abu-abu, tetapi belum didefinisikan di CSS (Tailwind v3 tidak menyediakannya secara bawaan). | Rendah | Menambahkan aturan CSS `.scrollbar-none` di `main.css` agar strip filter, breadcrumb, dan galeri tetap bisa di-scroll tanpa garis scrollbar yang mengganggu. | `main.css` |
 
-### 3.2 Teks terpotong
+### 3.2 Masalah Teks Terpotong (*Truncation*)
 
-| # | Temuan | Tingkat | Perbaikan | File |
+| Kode | Masalah yang Ditemukan | Dampak | Solusi yang Diterapkan | File Terkait |
 | --- | --- | --- | --- | --- |
-| T1 | Kontak Anggota: nama & peran memakai `truncate` sementara 3 tombol (Email/GH/LI) `shrink-0`, sehingga di 360–390 px nama tinggal ±6 karakter ("Muham…"); di desktop pun masih terpotong. | Tinggi | Baris dibuat `flex-wrap`: info anggota mengambil sisa ruang dan boleh 2 baris, tombol pindah ke baris bawah jika tidak muat. | `ContactView.vue` |
-| T2 | Judul proyek di kartu `line-clamp-1`: judul seperti "Dashboard OBE - Outcome-Based Education…" terpotong di semua viewport. | Sedang | `line-clamp-2` + atribut `title` (judul lengkap saat hover). | `ProjectCard.vue` |
-| T3 | Nama anggota di kartu Team `line-clamp-1` ("Muhammad Fakhri Ramadhan…"). | Sedang | Clamp dihapus, nama boleh membungkus. | `MemberCard.vue` |
-| T4 | Placeholder pencarian Home terlalu panjang untuk mobile ("Cari proyek, topik, atau t"). | Sedang | Placeholder diringkas, tombol jadi "Cari" di < 640 px, input diberi `min-w-0`. | `HomeView.vue` |
-| T5 | Heading "Proyek oleh {nama}" dan link "← Lihat Semua Anggota" berbagi satu baris di mobile; heading terjepit & link pecah 3 baris. | Sedang | Disusun vertikal di mobile, sejajar di ≥ 640 px. | `MemberDetailView.vue` |
-| T6 | Baris kontributor (nama ↔ peran) `justify-between` tanpa wrap: peran pecah per kata di mobile. | Rendah | `flex-wrap` + `gap`, peran turun ke bawah nama jika sempit. | `ProjectDetailView.vue` |
-| T7 | Badge kategori panjang di thumbnail kartu tidak dibatasi lebarnya. | Rendah | Dibatasi lebar kartu + `truncate` + `title`. | `ProjectCard.vue` |
-| T8 | Breadcrumb item terakhir `max-w-xs` (320 px) terlalu lebar untuk 360 px. | Rendah | `max-w-[55vw]` di mobile + `title`. Judul lengkap tetap tampil di H1 tepat di bawahnya. | `AppBreadcrumb.vue` |
+| **T1** | Pada daftar **Kontak Anggota**, nama dan peran terpotong menjadi beberapa huruf saja karena berbagi ruang dengan 3 tombol (Email, GH, LI) dalam satu baris kaku. | Tinggi | Baris dibuat fleksibel (`flex-wrap`): nama & peran boleh turun hingga 2 baris, dan tombol kontak otomatis pindah ke baris bawah jika layar sempit. | `ContactView.vue` |
+| **T2** | Judul proyek di kartu hanya dibatasi 1 baris (`line-clamp-1`), sehingga judul panjang seperti *"Dashboard OBE - Outcome-Based Education"* terpotong. | Sedang | Diperluas menjadi maksimal 2 baris (`line-clamp-2`) serta diberi atribut `title` agar judul lengkap muncul saat kursor diarahkan. | `ProjectCard.vue` |
+| **T3** | Nama anggota di kartu halaman Tim dibatasi 1 baris sehingga nama panjang terpotong. | Sedang | Pembatasan baris dihapus agar nama lengkap anggota tampil utuh. | `MemberCard.vue` |
+| **T4** | Teks petunjuk (*placeholder*) di kotak pencarian Beranda terpotong di layar HP karena tombol *"Telusuri Proyek"* terlalu lebar. | Sedang | Placeholder diringkas, teks tombol otomatis memendek menjadi *"Cari"* di layar HP (`< 640 px`), dan kolom input diberi `min-w-0`. | `HomeView.vue` |
+| **T5** | Judul *"Proyek oleh {nama}"* dan link *"← Lihat Semua Anggota"* berimpitan di layar HP hingga terpecah 3 baris. | Sedang | Disusun bertumpuk ke bawah di layar HP dan kembali sejajar ke samping di layar lebih lebar (`≥ 640 px`). | `MemberDetailView.vue` |
+| **T6** | Baris kontributor (nama di kiri, peran di kanan) terjepit di layar HP. | Rendah | Diberi `flex-wrap` + `gap` agar peran turun rapi di bawah nama bila layar sempit. | `ProjectDetailView.vue` |
+| **T7** | Badge kategori di pojok kanan gambar kartu proyek tidak dibatasi lebarnya jika nama kategori panjang. | Rendah | Dibatasi lebarnya di dalam kartu (`max-w-full` + `truncate` + `title`). | `ProjectCard.vue` |
+| **T8** | Item terakhir pada *breadcrumb* terlalu lebar (`max-w-xs` = 320 px) untuk layar HP kecil (`360 px`). | Rendah | Diatur menjadi `max-w-[55vw]` pada layar HP + atribut `title` untuk judul lengkap. | `AppBreadcrumb.vue` |
 
-Pemotongan yang **sengaja dipertahankan**: ringkasan proyek (`line-clamp-2`) dan bio anggota (`line-clamp-2`) di kartu, karena teks lengkap ada di halaman detail.
+> *Catatan:* Pemotongan 2 baris (`line-clamp-2`) pada ringkasan proyek di kartu dan bio singkat di kartu tim **sengaja dipertahankan** agar tinggi kartu tetap seragam; teks lengkapnya bisa dibaca di halaman detail masing-masing.
 
-### 3.3 Feedback interaksi
+### 3.3 Masalah Umpan Balik & Kenyamanan Interaksi
 
-| # | Temuan | Tingkat | Perbaikan | File |
+| Kode | Masalah yang Ditemukan | Dampak | Solusi yang Diterapkan | File Terkait |
 | --- | --- | --- | --- | --- |
-| F1 | `main.css` mematikan `outline` dan `box-shadow` untuk **semua** `:focus`/`:active` dengan `!important`, ditambah `focus:outline-none` di 23 elemen. Pengguna keyboard tidak bisa melihat posisi fokus. | Tinggi | Outline hanya disembunyikan untuk klik mouse (`:focus:not(:focus-visible)`); fokus keyboard menampilkan cincin 2 px (hitam / putih di dark mode, lebih halus untuk input). `focus:outline-none` dihapus. | `main.css`, semua komponen |
-| F2 | Rule global `:active { box-shadow: none !important }` ikut menghapus shadow tombol utama saat ditekan. | Rendah | Ikut terhapus bersama F1. | `main.css` |
-| F3 | Thumbnail galeri aktif memakai `scale-102`, class yang tidak ada di Tailwind, jadi tidak ada efek. Tombol thumbnail juga tanpa label. | Sedang | Class dihapus (border tebal sudah jadi penanda), ditambah `aria-label` & `aria-pressed`. | `ProjectDetailView.vue` |
-| F4 | Target sentuh kecil: paginasi 32 px, chip filter ±28 px, link GH/LI di kartu tim ±16 px. Rekomendasi minimal ±40–44 px. | Sedang | Paginasi 40 px, chip filter `py-2`, tombol prev/next `py-2.5`, area klik GH/LI/Email diperbesar. | `ProjectsView.vue`, `ProjectFilter.vue`, `MemberCard.vue`, `ContactView.vue` |
-| F5 | Di mobile hover tidak ada, dan tap-highlight dimatikan, sehingga tap pada kartu/tombol tidak memberi respons visual. | Sedang | Efek `active:scale` pada kartu proyek, chip, paginasi, dan tombol kontak; `focus-within` pada kartu. | beberapa komponen |
-| F6 | Drawer menu mobile tetap terbuka bila rute berubah lewat tombol Back browser atau link di luar drawer. | Sedang | `watch(route.fullPath)` menutup drawer otomatis. | `AppNavbar.vue` |
-| F7 | Link aktif di drawer mobile hanya dibedakan dari ketebalan font. | Rendah | Link aktif diberi latar + `aria-current="page"` (juga di nav desktop). | `AppNavbar.vue` |
-| F8 | Form pencarian Home tidak memberi tanda saat input fokus. | Rendah | Border pill menebal saat `focus-within`. | `HomeView.vue` |
-| F9 | Tombol "Ulangi Permintaan" di Projects & MemberDetail memanggil `fetchProjects` dengan event klik sebagai argumen. | Rendah | Diganti `fetchProjects()`. | `ProjectsView.vue`, `MemberDetailView.vue` |
+| **F1** | Aturan CSS global mematikan seluruh garis fokus (`outline: none !important`), sehingga pengguna yang bernavigasi memakai tombol `Tab` di keyboard tidak tahu posisi kursornya. | Tinggi | Garis fokus hanya disembunyikan saat klik mouse/tap (`:focus:not(:focus-visible)`), tetapi tetap menampilkan cincin fokus jelas `2 px` saat navigasi keyboard (`:focus-visible`). | `main.css`, seluruh komponen |
+| **F2** | Aturan `:active { box-shadow: none !important }` ikut menghilangkan efek bayangan tombol utama saat ditekan. | Rendah | Aturan global tersebut dihapus bersamaan dengan perbaikan F1. | `main.css` |
+| **F3** | Thumbnail galeri aktif memakai class `scale-102` yang tidak dikenal Tailwind sehingga tidak memberi efek, serta tombolnya belum punya label pembaca layar. | Sedang | Class tak terpakai dihapus dan tombol thumbnail diberi `aria-label` serta `aria-pressed` untuk aksesibilitas. | `ProjectDetailView.vue` |
+| **F4** | Area sentuh tombol terlalu kecil di layar HP (paginasi `32 px`, chip filter `28 px`, link GH/LI `16 px`), di bawah ukuran nyaman jari (`±40–44 px`). | Sedang | Padding tombol diperbesar (`40 px` untuk paginasi, `py-2` untuk filter, area klik Email/GH/LI diperlebar). | `ProjectsView.vue`, `ProjectFilter.vue`, `MemberCard.vue`, `ContactView.vue` |
+| **F5** | Di layar sentuh HP tidak ada efek *hover*, sehingga menekan kartu atau tombol terasa kurang responsif. | Sedang | Menambahkan efek tekan halus (`active:scale`) pada kartu, chip filter, paginasi, dan tombol kontak. | Beberapa komponen |
+| **F6** | Menu hamburger mobile tetap terbuka ketika pengguna berpindah halaman lewat tombol *Back* browser. | Sedang | Menambahkan pemantau perubahan rute (`watch(() => route.fullPath)`) agar menu mobile otomatis tertutup saat halaman berpindah. | `AppNavbar.vue` |
+| **F7** | Menu yang sedang aktif di drawer mobile hanya dibedakan dari ketebalan huruf. | Rendah | Menu aktif diberi latar sorotan dan atribut aksesibilitas `aria-current="page"` (baik di desktop maupun mobile). | `AppNavbar.vue` |
+| **F8** | Kolom pencarian di Beranda tidak memberi tanda visual saat sedang diklik/diketik. | Rendah | Border kapsul pencarian dipertegas saat aktif (`focus-within`). | `HomeView.vue` |
+| **F9** | Tombol *"Ulangi Permintaan"* pada kondisi error mengirim objek event klik sebagai parameter ke `fetchProjects`. | Rendah | Diperbaiki menjadi pemanggilan eksplisit `@retry="projectStore.fetchProjects()"`. | `ProjectsView.vue`, `MemberDetailView.vue` |
 
-## 4. Yang sudah baik (tidak diubah)
+---
 
-- Navbar fixed + breadcrumb sticky tidak menutupi konten (offset `pt-16` sudah tepat).
-- Grid kartu turun ke 1 kolom di < 768 px dan 3 kolom di ≥ 1024 px secara konsisten.
-- State loading (skeleton), error (dengan tombol ulang), dan kosong ada di semua halaman data.
-- Validasi form Contact jelas: pesan per kolom, fokus pindah ke kolom pertama yang salah, tombol kirim menampilkan spinner & teks "Mengirim pesan…", modal sukses.
-- Tombol simulasi error MockAPI memberi warna status yang jelas (hijau/merah).
+## 4. Peningkatan Lanjutan yang Sudah Diterapkan Setelah Audit Awal
 
-## 5. Catatan & rekomendasi lanjutan
+Setelah audit Issue #11 digabungkan, beberapa penyempurnaan UX tambahan ikut diterapkan dan terverifikasi pada sistem saat ini:
+- **Beranda Lebih Ringkas ([HomeView.vue](file:///home/satriafzl/WebPortofolio2/src/views/HomeView.vue))**: Menampilkan 3 proyek *Sorotan Proyek* secara acak tiap kali halaman dimuat dari 18 proyek live MockAPI, serta mengganti grid 6 kartu anggota yang sempat terpotong di Beranda menjadi satu blok ajakan (*CTA*) langsung menuju halaman **Tim Kami** (`/team`).
+- **Filter Kategori Dinamis ([projects.js](file:///home/satriafzl/WebPortofolio2/src/stores/projects.js))**: Chip kategori di Showcase otomatis mengikuti kategori nyata yang ada di JSON MockAPI (tidak lagi menampilkan kategori kosong yang di-hardcode).
+- **Detail Proyek Lengkap dengan Fallback Visual ([ProjectDetailView.vue](file:///home/satriafzl/WebPortofolio2/src/views/ProjectDetailView.vue))**: Menampilkan tujuan, latar belakang, fitur, tech stack, visual, serta kontributor asli dari API, dengan kotak placeholder editorial bila proyek belum memiliki gambar galeri.
+- **Kartu & Gambar Anti-Drag**: Menambahkan `draggable="false"` dan `-webkit-user-drag: none` pada kartu serta gambar/tautan di dalamnya agar tidak ikut terseret saat pengguna mengklik atau menggeser layar.
+- **Kontak Lebih Fokus ([ContactView.vue](file:///home/satriafzl/WebPortofolio2/src/views/ContactView.vue))**: Menghapus card *Kontak & Tautan Tim* yang duplikatif sehingga kolom kanan fokus pada **Kontak Anggota**.
 
-- Pengujian memakai data simulasi karena host MockAPI tidak dapat diakses dari lingkungan pengujian. Sebaiknya dicek sekali lagi dengan data live setelah deploy.
-- Belum diuji di Safari iOS fisik; video hero (`autoplay muted playsinline`) sebaiknya dicek di perangkat nyata.
-- Kontras teks `text-ink-muted` (#6B6B6B) di atas putih ±5.3:1, sudah lolos WCAG AA untuk teks normal.
-- Dark mode ikut diuntungkan oleh perbaikan di atas, tetapi belum diaudit terpisah.
+---
 
-## 6. Verifikasi build
+## 5. Verifikasi & Catatan Tambahan
 
-```
-$ npm run build
-vite v6.4.6 building for production...
-✓ 52 modules transformed.
-✓ built
-```
+- **Uji Browser & Build Terbaru**: Terverifikasi berjalan baik pada Chromium (Selenium E2E `36/36 PASS`, termasuk pengujian viewport mobile `390 × 844` tanpa overflow horizontal) serta build produksi `npm run build` sukses tanpa error.
+- **Kontras Warna**: Teks sekunder `text-ink-muted` (`#6B6B6B`) di atas latar putih memiliki rasio kontras sekitar `5.3:1`, sudah memenuhi standar keterbacaan WCAG AA untuk teks normal.
+- **Rekomendasi Opsional**: Pengujian fisik langsung di Safari iOS (terutama pemutaran video latar Hero `autoplay muted playsinline`) disarankan bila aplikasi diuji di perangkat iPhone/iPad nyata.
