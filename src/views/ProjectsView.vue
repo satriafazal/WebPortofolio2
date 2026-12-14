@@ -138,14 +138,14 @@ const handleResetAll = () => {
       v-if="projectStore.selectedMemberId"
       class="bg-surface-subtle dark:bg-[#181A20] border border-[var(--color-border)] rounded-2xl sm:rounded-full py-2.5 px-4 sm:px-5 flex flex-wrap items-center justify-between gap-2 text-xs font-sans"
     >
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span class="text-ink-muted">Filter Kontributor:</span>
         <span class="font-semibold text-ink dark:text-canvas underline">{{ getSelectedMemberName() }}</span>
         <span class="text-ink-muted">({{ projectStore.filteredProjects.length }} Proyek)</span>
       </div>
       <button
         type="button"
-        class="text-ink dark:text-canvas hover:underline font-medium cursor-pointer"
+        class="py-1 text-ink dark:text-canvas hover:underline font-medium cursor-pointer"
         @click="clearMemberFilter"
       >
         Tampilkan Semua &times;
@@ -165,6 +165,7 @@ const handleResetAll = () => {
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <ProjectFilter
+          class="min-w-0 flex-1"
           :categories="projectStore.categories"
           :active-category="projectStore.selectedCategory"
           @select="projectStore.setSelectedCategory"
@@ -180,7 +181,7 @@ const handleResetAll = () => {
     <StateError
       v-if="projectStore.error"
       :message="projectStore.error"
-      @retry="projectStore.fetchProjects"
+      @retry="projectStore.fetchProjects()"
     />
 
     <!-- Loading State Skeleton -->
@@ -222,7 +223,7 @@ const handleResetAll = () => {
           <button
             type="button"
             :disabled="safePage === 1"
-            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
+            class="px-4 py-2.5 text-xs font-medium rounded-full border border-[var(--color-border)] active:scale-95 bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
             @click="goToPage(safePage - 1)"
           >
             &larr; Sebelumnya
@@ -233,7 +234,7 @@ const handleResetAll = () => {
             :key="page"
             type="button"
             :aria-current="safePage === page ? 'page' : undefined"
-            class="w-8 h-8 text-xs font-medium rounded-full border transition-all duration-150 cursor-pointer flex items-center justify-center"
+            class="w-10 h-10 text-xs font-medium rounded-full border transition-all duration-150 cursor-pointer flex items-center justify-center"
             :class="[
               safePage === page
                 ? 'bg-ink text-canvas dark:bg-canvas dark:text-ink border-ink dark:border-canvas shadow-subtle'
@@ -247,7 +248,7 @@ const handleResetAll = () => {
           <button
             type="button"
             :disabled="safePage === totalPages"
-            class="px-3.5 py-1.5 text-xs font-medium rounded-full border border-[var(--color-border)] bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
+            class="px-4 py-2.5 text-xs font-medium rounded-full border border-[var(--color-border)] active:scale-95 bg-surface-subtle dark:bg-[#181A20] text-ink-secondary dark:text-ink-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:text-ink dark:hover:text-canvas hover:border-ink/20 dark:hover:border-white/25 cursor-pointer"
             @click="goToPage(safePage + 1)"
           >
             Berikutnya &rarr;

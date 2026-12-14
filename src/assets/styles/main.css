@@ -8,15 +8,35 @@
   *,
   *::before,
   *::after {
-    outline: none !important;
-    -webkit-tap-highlight-color: transparent !important;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  *:focus,
-  *:focus-visible,
-  *:active {
-    outline: none !important;
-    box-shadow: none !important;
+  /* Hilangkan outline untuk klik mouse/tap, tetapi tetap tampilkan
+     indikator fokus yang jelas saat navigasi dengan keyboard (Tab). */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1A1A1A;
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid rgba(26, 26, 26, 0.25);
+    outline-offset: 0;
+  }
+
+  .dark input:focus-visible,
+  .dark textarea:focus-visible,
+  .dark select:focus-visible {
+    outline-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .dark :focus-visible {
+    outline-color: #FFFFFF;
   }
 
   html {
@@ -103,4 +123,21 @@
   background: linear-gradient(90deg, #1c1e24 25%, #272a33 50%, #1c1e24 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
+}
+
+/* Sembunyikan scrollbar pada strip yang dapat di-scroll horizontal
+   (filter kategori, breadcrumb, thumbnail galeri) tanpa mematikan scroll. */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pecah kata/URL panjang agar tidak memicu overflow horizontal di mobile */
+.text-safe {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }

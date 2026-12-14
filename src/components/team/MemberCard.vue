@@ -28,7 +28,7 @@ const initials = computed(() => {
 <template>
   <div
     draggable="false"
-    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] p-5 sm:p-7 shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full text-left select-none"
+    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] p-5 sm:p-7 shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 focus-within:border-ink/30 dark:focus-within:border-white/30 transition-all duration-200 flex flex-col h-full text-left select-none"
     @dragstart.prevent
   >
     
@@ -37,7 +37,7 @@ const initials = computed(() => {
       <router-link
         :to="`/team/${member.id}`"
         draggable="false"
-        class="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-[var(--color-border)] shadow-subtle bg-surface-muted dark:bg-[#20232A] flex items-center justify-center focus:outline-none group/avatar cursor-pointer"
+        class="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-[var(--color-border)] shadow-subtle bg-surface-muted dark:bg-[#20232A] flex items-center justify-center group/avatar cursor-pointer"
         title="Buka Profil Anggota"
       >
         <img
@@ -59,16 +59,16 @@ const initials = computed(() => {
     </div>
 
     <!-- Name & Role -->
-    <h3 class="font-sans font-semibold text-base sm:text-lg text-ink dark:text-canvas mb-1 line-clamp-1">
+    <h3 class="font-sans font-semibold text-base sm:text-lg leading-snug text-ink dark:text-canvas mb-1 text-safe">
       <router-link
         :to="`/team/${member.id}`"
         draggable="false"
-        class="hover:underline focus:outline-none"
+        class="hover:underline"
       >
         {{ member.name }}
       </router-link>
     </h3>
-    <p class="text-xs font-sans text-ink-secondary dark:text-ink-muted mb-3">
+    <p class="text-xs font-sans text-ink-secondary dark:text-ink-muted mb-3 text-safe">
       {{ member.role }}
     </p>
 
@@ -96,7 +96,7 @@ const initials = computed(() => {
       <router-link
         :to="`/team/${member.id}`"
         draggable="false"
-        class="text-xs font-medium text-ink dark:text-canvas hover:underline inline-flex items-center gap-1.5 focus:outline-none font-sans"
+        class="text-xs font-medium text-ink dark:text-canvas hover:underline inline-flex items-center gap-1.5 py-1.5 -my-1.5 font-sans"
       >
         <span>Lihat Profil</span>
         <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -104,7 +104,7 @@ const initials = computed(() => {
         </svg>
       </router-link>
 
-      <div v-if="member.github || member.linkedin" class="flex items-center gap-2.5 text-ink-muted text-xs font-sans shrink-0">
+      <div v-if="member.github || member.linkedin" class="flex items-center gap-1 text-ink-muted text-xs font-sans shrink-0">
         <a
           v-if="member.github"
           :href="member.github"
@@ -112,11 +112,11 @@ const initials = computed(() => {
           rel="noopener noreferrer"
           :aria-label="`GitHub ${member.name}`"
           draggable="false"
-          class="hover:text-ink dark:hover:text-canvas transition focus:outline-none"
+          class="px-2 py-1.5 -my-1.5 rounded-full hover:text-ink dark:hover:text-canvas hover:bg-black/5 dark:hover:bg-white/5 transition"
         >
           GH
         </a>
-        <span v-if="member.github && member.linkedin">/</span>
+        <span v-if="member.github && member.linkedin" aria-hidden="true">/</span>
         <a
           v-if="member.linkedin"
           :href="member.linkedin"
@@ -124,7 +124,7 @@ const initials = computed(() => {
           rel="noopener noreferrer"
           :aria-label="`LinkedIn ${member.name}`"
           draggable="false"
-          class="hover:text-ink dark:hover:text-canvas transition focus:outline-none"
+          class="px-2 py-1.5 -my-1.5 rounded-full hover:text-ink dark:hover:text-canvas hover:bg-black/5 dark:hover:bg-white/5 transition"
         >
           LI
         </a>

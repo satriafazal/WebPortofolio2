@@ -26,7 +26,7 @@ defineEmits(['update:modelValue', 'clear'])
       :value="modelValue"
       :placeholder="placeholder"
       :aria-label="placeholder"
-      class="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 text-sm bg-surface dark:bg-[#181A20] text-ink dark:text-canvas placeholder:text-ink-muted/70 rounded-full border border-[var(--color-border)] shadow-input focus:outline-none focus:border-ink/40 dark:focus:border-white/40 transition"
+      class="w-full pl-10 sm:pl-11 pr-10 py-2.5 sm:py-3 text-sm bg-surface dark:bg-[#181A20] text-ink dark:text-canvas placeholder:text-ink-muted/70 rounded-full border border-[var(--color-border)] shadow-input focus:border-ink/40 dark:focus:border-white/40 transition"
       @input="$emit('update:modelValue', $event.target.value)"
     />
 

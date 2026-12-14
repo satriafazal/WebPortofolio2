@@ -114,7 +114,7 @@ const breadcrumbs = computed(() => {
         <!-- Home Link -->
         <router-link
           to="/"
-          class="flex items-center gap-1.5 hover:text-ink dark:hover:text-canvas transition-colors focus:outline-none"
+          class="flex items-center gap-1.5 hover:text-ink dark:hover:text-canvas transition-colors"
           title="Kembali ke Overview"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -130,8 +130,9 @@ const breadcrumbs = computed(() => {
           <!-- Last Item (Active Page) -->
           <span
             v-if="idx === breadcrumbs.length - 2"
-            class="text-ink dark:text-canvas font-medium truncate max-w-xs sm:max-w-md"
+            class="text-ink dark:text-canvas font-medium truncate max-w-[55vw] sm:max-w-md"
             aria-current="page"
+            :title="crumb.name"
           >
             {{ crumb.name }}
           </span>
@@ -140,7 +141,7 @@ const breadcrumbs = computed(() => {
           <router-link
             v-else
             :to="crumb.path"
-            class="hover:text-ink dark:hover:text-canvas transition-colors focus:outline-none underline-offset-4 hover:underline"
+            class="shrink-0 hover:text-ink dark:hover:text-canvas transition-colors underline-offset-4 hover:underline"
           >
             {{ crumb.name }}
           </router-link>

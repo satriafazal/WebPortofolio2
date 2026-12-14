@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { apiService } from '@/services/api'
 
@@ -54,6 +54,9 @@ const navLinks = [
   { name: 'Kontak', path: '/contact' },
 ]
 
+// Tutup drawer mobile setiap kali rute berubah (termasuk tombol Back browser)
+watch(() => route.fullPath, closeMobileMenu)
+
 const isActive = (path) => {
   if (path === '/') return route.path === '/'
   return route.path.startsWith(path)
@@ -68,7 +71,7 @@ const isActive = (path) => {
       <!-- Brand Logo / Typographic Wordmark: KELOMPOK 2 -->
       <router-link
         to="/"
-        class="flex items-center gap-3 group focus:outline-none"
+        class="flex items-center gap-3 group"
         @click="closeMobileMenu"
       >
         <div class="flex items-baseline gap-2">
@@ -84,7 +87,8 @@ const isActive = (path) => {
           v-for="link in navLinks"
           :key="link.path"
           :to="link.path"
-          class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors focus:outline-none"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
+          :aria-current="isActive(link.path) ? 'page' : undefined"
           :class="[
             isActive(link.path)
               ? 'bg-white dark:bg-[#252830] text-ink dark:text-canvas font-semibold shadow-subtle'
@@ -101,7 +105,7 @@ const isActive = (path) => {
         <button
           type="button"
           @click="toggleErrorSimulation"
-          class="px-3 py-1 text-[11px] font-sans rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-ink-muted hover:text-ink dark:hover:text-canvas transition-colors flex items-center gap-2 cursor-pointer focus:outline-none"
+          class="px-3 py-1 text-[11px] font-sans rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-ink-muted hover:text-ink dark:hover:text-canvas transition-colors flex items-center gap-2 cursor-pointer"
           :class="isSimulatingError && '!bg-red-500/10 !border-red-500/30 !text-red-600 dark:!text-red-400 font-semibold'"
           title="Simulasi kegagalan MockAPI (status 500) untuk menguji penanganan error"
         >
@@ -113,7 +117,7 @@ const isActive = (path) => {
         <button
           type="button"
           @click="toggleDarkMode"
-          class="p-2 rounded-full text-ink-muted hover:text-ink dark:hover:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] transition-colors cursor-pointer focus:outline-none"
+          class="p-2 rounded-full text-ink-muted hover:text-ink dark:hover:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] transition-colors cursor-pointer"
           aria-label="Toggle Theme"
         >
           <svg v-if="!isDarkMode" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -138,7 +142,7 @@ const isActive = (path) => {
         <button
           type="button"
           @click="toggleDarkMode"
-          class="p-2 rounded-lg text-ink-muted hover:text-ink dark:hover:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] transition-colors cursor-pointer focus:outline-none"
+          class="p-2.5 rounded-lg text-ink-muted hover:text-ink dark:hover:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] transition-colors cursor-pointer"
           aria-label="Toggle Theme"
         >
           <svg v-if="!isDarkMode" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,7 +157,7 @@ const isActive = (path) => {
           type="button"
           @click="toggleMobileMenu"
           :aria-expanded="isMobileMenuOpen"
-          class="p-2 rounded-lg text-ink dark:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] focus:outline-none"
+          class="p-2 rounded-lg text-ink dark:text-canvas bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)]"
           aria-label="Menu"
         >
           <svg v-if="!isMobileMenuOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -175,12 +179,13 @@ const isActive = (path) => {
         v-for="link in navLinks"
         :key="link.path"
         :to="link.path"
-        class="block py-2 text-sm font-medium focus:outline-none"
+        class="block py-2.5 px-3 -mx-3 rounded-lg text-sm font-medium transition-colors"
         :class="[
           isActive(link.path)
-            ? 'text-ink dark:text-canvas font-semibold'
-            : 'text-ink-secondary dark:text-ink-muted'
+            ? 'bg-surface-muted dark:bg-[#1A1C21] text-ink dark:text-canvas font-semibold'
+            : 'text-ink-secondary dark:text-ink-muted hover:bg-black/5 dark:hover:bg-white/5'
         ]"
+        :aria-current="isActive(link.path) ? 'page' : undefined"
         @click="closeMobileMenu"
       >
         {{ link.name }}
@@ -190,7 +195,7 @@ const isActive = (path) => {
         <button
           type="button"
           @click="toggleErrorSimulation"
-          class="py-2 px-3 text-xs rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-center font-sans flex items-center justify-center gap-2 cursor-pointer focus:outline-none"
+          class="py-2 px-3 text-xs rounded-full bg-surface-subtle dark:bg-[#1A1C21] border border-[var(--color-border)] text-center font-sans flex items-center justify-center gap-2 cursor-pointer"
           :class="isSimulatingError ? '!bg-red-500/10 !border-red-500/30 !text-red-600 dark:!text-red-400 font-semibold' : 'text-ink-muted'"
         >
           <span class="w-2 h-2 rounded-full" :class="isSimulatingError ? 'bg-red-500' : 'bg-emerald-500'"></span>

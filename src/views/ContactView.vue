@@ -482,12 +482,12 @@ const handleSubmit = async () => {
               v-for="member in teamStore.members"
               :key="member.id"
               draggable="false"
-              class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)]"
+              class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 p-3.5 rounded-xl bg-canvas dark:bg-[#20232A] border border-[var(--color-border)]"
             >
               <router-link
                 :to="`/team/${member.id}`"
                 draggable="false"
-                class="flex items-center gap-3 min-w-0 group"
+                class="flex items-center gap-3 min-w-0 flex-1 basis-56 group"
               >
                 <div class="w-9 h-9 rounded-full overflow-hidden border border-[var(--color-border)] bg-surface-muted dark:bg-[#282C35] flex items-center justify-center shrink-0">
                   <img
@@ -504,23 +504,23 @@ const handleSubmit = async () => {
                   </span>
                 </div>
                 <div class="min-w-0">
-                  <div class="text-sm font-medium text-ink dark:text-canvas truncate group-hover:underline">
+                  <div class="text-sm font-medium leading-snug text-ink dark:text-canvas text-safe group-hover:underline">
                     {{ member.name }}
                   </div>
-                  <div class="text-xs text-ink-muted truncate">
+                  <div class="text-xs text-ink-muted leading-snug text-safe">
                     {{ member.role }}
                   </div>
                 </div>
               </router-link>
 
-              <div class="flex items-center gap-1.5 text-xs text-ink-muted shrink-0">
+              <div class="flex items-center gap-1.5 text-xs text-ink-muted shrink-0 ml-12 sm:ml-0">
                 <a
                   v-if="member.email"
                   :href="`mailto:${member.email}`"
                   :title="member.email"
                   :aria-label="`Email ${member.name}`"
                   draggable="false"
-                  class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
+                  class="px-3 py-1.5 rounded-full border border-[var(--color-border)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   Email
                 </a>
@@ -531,7 +531,7 @@ const handleSubmit = async () => {
                   rel="noopener noreferrer"
                   :aria-label="`GitHub ${member.name}`"
                   draggable="false"
-                  class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
+                  class="px-3 py-1.5 rounded-full border border-[var(--color-border)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   GH
                 </a>
@@ -542,7 +542,7 @@ const handleSubmit = async () => {
                   rel="noopener noreferrer"
                   :aria-label="`LinkedIn ${member.name}`"
                   draggable="false"
-                  class="px-2.5 py-1 rounded-full border border-[var(--color-border)] hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
+                  class="px-3 py-1.5 rounded-full border border-[var(--color-border)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 hover:border-ink/30 dark:hover:border-white/30 hover:text-ink dark:hover:text-canvas transition"
                 >
                   LI
                 </a>
