@@ -8,198 +8,155 @@ const mockApiProjects = [
     id: 1,
     title: 'Dashboard OBE - Outcome-Based Education',
     slug: 'dashboard-obe',
-    category: 'Web Application & Analytics Dashboard',
-    summary: 'Dashboard analitik untuk memantau ketercapaian Course Learning Outcomes (CLO) dan Program Learning Outcomes (PLO).',
-    techStack: ['React 19', 'TypeScript', 'Vite', 'Laravel 12', 'PostgreSQL 16'],
+    category: 'Web Application',
+    summary: 'Dashboard analitik untuk memantau ketercapaian CLO dan PLO.',
+    description: 'Dashboard OBE dikembangkan menggunakan React, TypeScript, Laravel, dan PostgreSQL.',
+    features: ['Autentikasi berbasis role', 'Upload nilai CLO via CSV'],
+    techStack: ['React 19', 'TypeScript', 'Laravel 12', 'PostgreSQL 16'],
+    thumbnail: '',
+    gallery: [
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80'
+    ],
     leadMemberId: 1,
     leadMemberName: 'Satria Faza Lutfian',
+    contributors: [{ name: 'Satria Faza Lutfian', role: 'Full-Stack Developer' }],
+    liveUrl: 'https://github.com/satriafazal?tab=repositories',
+    githubUrl: 'https://github.com/satriafazal?tab=repositories',
+    status: 'Staging / UAT',
     featured: true
   },
   {
     id: 2,
-    title: 'Portal Akademik Kampus',
-    slug: 'portal-akademik-kampus',
-    category: 'Web Application & Analytics Dashboard',
-    summary: 'Sistem informasi akademik terpadu untuk pengelolaan jadwal kuliah dan nilai mahasiswa.',
-    techStack: ['Vue 3', 'Pinia', 'Laravel', 'MySQL'],
+    title: 'WattCare - Electricity Usage Monitoring',
+    slug: 'wattcare',
+    category: 'Web Application',
+    summary: 'Aplikasi web untuk memantau konsumsi listrik rumah tangga dan emisi CO2.',
+    description: 'WattCare menghitung konsumsi watt perangkat, biaya, dan rekomendasi hemat energi.',
+    features: ['Input daya perangkat', 'Grafik konsumsi 7 hari'],
+    techStack: ['PHP', 'JavaScript', 'Bootstrap', 'MySQL'],
+    thumbnail: '',
+    gallery: [''],
     leadMemberId: 1,
     leadMemberName: 'Satria Faza Lutfian',
-    featured: false
-  },
-  {
-    id: 3,
-    title: 'Sistem Manajemen Inventaris Lab',
-    slug: 'inventaris-lab',
-    category: 'Web Application & Analytics Dashboard',
-    summary: 'Aplikasi pencatatan peminjaman perangkat laboratorium dan pelaporan stok.',
-    techStack: ['Vue 3', 'Tailwind CSS', 'PostgreSQL'],
-    leadMemberId: 1,
-    leadMemberName: 'Satria Faza Lutfian',
-    featured: false
-  },
-  {
-    id: 4,
-    title: 'REST API Gateway Layanan Mahasiswa',
-    slug: 'api-gateway-mahasiswa',
-    category: 'API & Backend Service',
-    summary: 'Integrasi endpoint REST API dan dokumentasi kontrak data JSON untuk aplikasi web.',
-    techStack: ['Node.js', 'Express', 'MockAPI', 'JSON'],
-    leadMemberId: 2,
-    leadMemberName: 'Fahri',
+    contributors: [{ name: 'Satria Faza Lutfian', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Academic Project',
     featured: true
   },
   {
-    id: 5,
-    title: 'Layanan Sinkronisasi Data MockAPI',
-    slug: 'sinkronisasi-mockapi',
-    category: 'API & Backend Service',
-    summary: 'Service layer modular untuk normalisasi payload API dan simulasi penanganan error jaringan.',
-    techStack: ['JavaScript', 'REST API', 'Vitest'],
-    leadMemberId: 2,
-    leadMemberName: 'Fahri',
-    featured: false
+    id: 3,
+    title: 'E-Furniture - Furniture Web Application',
+    slug: 'e-furniture',
+    category: 'Web Application',
+    summary: 'Aplikasi web bertema furnitur menggunakan Laravel, Blade, dan MySQL.',
+    description: 'Pengembangan struktur MVC Laravel, routing, controller, dan integrasi MySQL.',
+    features: ['Pola MVC Laravel', 'Tampilan Blade'],
+    techStack: ['Laravel 12.14.1', 'PHP', 'Blade', 'MySQL'],
+    thumbnail: '',
+    gallery: [''],
+    leadMemberId: 1,
+    leadMemberName: 'Satria Faza Lutfian',
+    contributors: [{ name: 'Satria Faza Lutfian', role: 'Web Developer' }],
+    liveUrl: 'https://github.com/satriafazal?tab=repositories',
+    githubUrl: 'https://github.com/satriafazal?tab=repositories',
+    status: 'Academic Project',
+    featured: true
   },
   {
-    id: 6,
-    title: 'Monitoring Status Endpoint API',
-    slug: 'monitoring-endpoint-api',
-    category: 'API & Backend Service',
-    summary: 'Pemantauan status respons HTTP dan validasi skema JSON antar endpoint layanan.',
-    techStack: ['Node.js', 'REST API', 'Swagger'],
+    id: 4,
+    title: 'Website Manajemen Tenant Beltway Office Park',
+    slug: 'beltway-office-park',
+    category: 'Web Application',
+    summary: 'Website manajemen tenant dan gedung kawasan Beltway Office Park.',
+    description: 'Sistem manajemen tenant, ketersediaan ruang, galeri, dan CMS artikel.',
+    features: ['Dashboard analitik', 'Tenant & Building management'],
+    techStack: ['Laravel', 'PHP', 'MySQL', 'Figma'],
+    thumbnail: '',
+    gallery: [''],
     leadMemberId: 2,
-    leadMemberName: 'Fahri',
+    leadMemberName: 'Dimas Berlian Moeslim',
+    contributors: [{ name: 'Dimas Berlian Moeslim', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Development',
     featured: false
   },
   {
     id: 7,
-    title: 'Design System Komponen Swiss Editorial',
-    slug: 'design-system-swiss',
-    category: 'UI/UX Design & Component System',
-    summary: 'Pustaka komponen UI reusable berbasis Vue 3 dan Tailwind CSS dengan dukungan mode gelap.',
-    techStack: ['Vue 3', 'Tailwind CSS', 'Figma'],
+    title: 'Website Helpdesk Ticketing',
+    slug: 'helpdesk-ticketing',
+    category: 'Web Application',
+    summary: 'Platform tiket layanan bantuan terstruktur.',
+    description: 'Sistem helpdesk ticketing untuk pengelolaan laporan pengguna.',
+    features: ['Manajemen tiket', 'Pelacakan status'],
+    techStack: ['Laravel', 'PHP', 'MySQL'],
+    thumbnail: '',
+    gallery: [],
     leadMemberId: 3,
-    leadMemberName: 'Dimas',
-    featured: true
-  },
-  {
-    id: 8,
-    title: 'Katalog Showcase & Filter Proyek',
-    slug: 'katalog-showcase-proyek',
-    category: 'UI/UX Design & Component System',
-    summary: 'Antarmuka pencarian cepat, filter kategori dinamis, dan paginasi daftar proyek.',
-    techStack: ['Vue 3', 'Pinia', 'Tailwind CSS'],
-    leadMemberId: 3,
-    leadMemberName: 'Dimas',
-    featured: false
-  },
-  {
-    id: 9,
-    title: 'Prototipe Mobile Banking Minimalis',
-    slug: 'prototipe-mobile-banking',
-    category: 'UI/UX Design & Component System',
-    summary: 'Eksplorasi tata letak tipografi dan alur transaksi harian yang ringkas di perangkat seluler.',
-    techStack: ['Figma', 'Design Tokens', 'Prototyping'],
-    leadMemberId: 3,
-    leadMemberName: 'Dimas',
+    leadMemberName: 'Fakhri Muhammad',
+    contributors: [{ name: 'Fakhri Muhammad', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Academic Project',
     featured: false
   },
   {
     id: 10,
-    title: 'Aplikasi Daftar Tugas Tim Kuliah',
-    slug: 'daftar-tugas-tim',
-    category: 'Frontend Web Application',
-    summary: 'Aplikasi web pengelolaan pembagian tugas sprint dan progres harian kelompok.',
-    techStack: ['Vue 3', 'Vite', 'Pinia'],
+    title: 'Website Layanan Kesehatan Medicall',
+    slug: 'medicall-khansa',
+    category: 'Web Application',
+    summary: 'Portal layanan kesehatan dan konsultasi medis.',
+    description: 'Platform informasi kesehatan dengan jadwal layanan dokter.',
+    features: ['Jadwal dokter', 'Pendaftaran konsultasi'],
+    techStack: ['Laravel', 'PHP', 'MySQL'],
+    thumbnail: '',
+    gallery: [],
     leadMemberId: 4,
-    leadMemberName: 'Hakam',
-    featured: false
-  },
-  {
-    id: 11,
-    title: 'Halaman Profil & Direktori Anggota',
-    slug: 'direktori-anggota',
-    category: 'Frontend Web Application',
-    summary: 'Tampilan direktori profil anggota lengkap dengan daftar keahlian dan riwayat kontribusi.',
-    techStack: ['Vue 3', 'Vue Router', 'Tailwind CSS'],
-    leadMemberId: 4,
-    leadMemberName: 'Hakam',
-    featured: false
-  },
-  {
-    id: 12,
-    title: 'Sistem Catatan Rapat Sprint',
-    slug: 'catatan-rapat-sprint',
-    category: 'Frontend Web Application',
-    summary: 'Aplikasi web ringan untuk mendokumentasikan hasil diskusi dan tindak lanjut sprint.',
-    techStack: ['Vue 3', 'LocalStorage', 'Tailwind CSS'],
-    leadMemberId: 4,
-    leadMemberName: 'Hakam',
+    leadMemberName: 'Khansa Khairun Nisa',
+    contributors: [{ name: 'Khansa Khairun Nisa', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Academic Project',
     featured: false
   },
   {
     id: 13,
-    title: 'Formulir Kontak & Validasi Real-Time',
-    slug: 'formulir-kontak-validasi',
-    category: 'Frontend Web Application',
-    summary: 'Halaman komunikasi tim dengan validasi input, umpan balik aksesibilitas, dan modal konfirmasi.',
-    techStack: ['Vue 3', 'Tailwind CSS', 'Vitest'],
+    title: 'PAKAR-AIR - Pendeteksi Kualitas Air Berbasis AI dan Rekognisi Citra',
+    slug: 'pakar-air',
+    category: 'Web Application',
+    summary: 'Platform web yang memanfaatkan AI dan rekognisi citra untuk mendeteksi kualitas air.',
+    description: 'Sistem deteksi kualitas air berbasis citra menggunakan integrasi AI.',
+    features: ['Unggah citra sampel air', 'Analisis kualitas berbasis AI'],
+    techStack: ['Vue 3', 'Python', 'REST API'],
+    thumbnail: '',
+    gallery: [],
     leadMemberId: 5,
-    leadMemberName: 'Alizha',
-    featured: false
-  },
-  {
-    id: 14,
-    title: 'Audit Responsivitas Antarmuka Mobile',
-    slug: 'audit-responsivitas-mobile',
-    category: 'UI/UX Design & Component System',
-    summary: 'Evaluasi tata letak lintas ukuran layar desktop, tablet, dan ponsel.',
-    techStack: ['Tailwind CSS', 'Chrome DevTools', 'UX Audit'],
-    leadMemberId: 5,
-    leadMemberName: 'Alizha',
-    featured: false
-  },
-  {
-    id: 15,
-    title: 'Tracker Pengeluaran Harian Mahasiswa',
-    slug: 'tracker-pengeluaran-harian',
-    category: 'Mobile & Cross-Platform',
-    summary: 'Pencatatan pemasukan dan pengeluaran bulanan dengan ringkasan kategori.',
-    techStack: ['Vue 3', 'Pinia', 'Chart.js'],
-    leadMemberId: 5,
-    leadMemberName: 'Alizha',
-    featured: false
-  },
-  {
-    id: 16,
-    title: 'Landing Page Portofolio Kelompok 2',
-    slug: 'landing-page-kelompok-2',
-    category: 'Frontend Web Application',
-    summary: 'Halaman beranda dengan quick search proyek, sorotan karya unggulan, dan daftar anggota tim.',
-    techStack: ['Vue 3', 'Vue Router', 'Tailwind CSS'],
-    leadMemberId: 6,
-    leadMemberName: 'Khansa',
+    leadMemberName: 'Alizha Tiara Syafahira',
+    contributors: [{ name: 'Alizha Tiara Syafahira', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Academic Project',
     featured: false
   },
   {
     id: 17,
-    title: 'Suite Unit Test Komponen & Store',
-    slug: 'suite-unit-test',
-    category: 'Quality Assurance & Testing',
-    summary: 'Pengujian otomatis komponen UI dan state Pinia menggunakan Vitest dan Vue Test Utils.',
-    techStack: ['Vitest', 'Vue Test Utils', 'JSDOM'],
+    title: 'Website Mini CRM & POS Sistrack',
+    slug: 'sistrack-crm-pos',
+    category: 'Web Application',
+    summary: 'Sistem mini CRM dan Point of Sale untuk operasional bisnis.',
+    description: 'Pengelolaan transaksi POS dan relasi pelanggan terintegrasi.',
+    features: ['Point of Sale', 'Manajemen pelanggan CRM'],
+    techStack: ['Laravel', 'PHP', 'MySQL'],
+    thumbnail: '',
+    gallery: [],
     leadMemberId: 6,
-    leadMemberName: 'Khansa',
-    featured: false
-  },
-  {
-    id: 18,
-    title: 'Katalog Layanan Kampus Terpadu',
-    slug: 'katalog-layanan-kampus',
-    category: 'Mobile & Cross-Platform',
-    summary: 'Direktori informasi layanan mahasiswa dan tautan administrasi akademik.',
-    techStack: ['Vue 3', 'Vite', 'REST API'],
-    leadMemberId: 6,
-    leadMemberName: 'Khansa',
+    leadMemberName: 'Muhammad Anshari Hakam',
+    contributors: [{ name: 'Muhammad Anshari Hakam', role: 'Web Developer' }],
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Academic Project',
     featured: false
   }
 ]
@@ -220,86 +177,125 @@ describe('useProjectStore Pinia Store', () => {
     vi.restoreAllMocks()
   })
 
-  it('initializes with default values', () => {
+  it('initializes with default state values', () => {
     const store = useProjectStore()
     expect(store.projects).toEqual([])
+    expect(store.currentProject).toBeNull()
     expect(store.loading).toBe(false)
+    expect(store.detailLoading).toBe(false)
     expect(store.error).toBeNull()
+    expect(store.detailError).toBeNull()
     expect(store.searchQuery).toBe('')
     expect(store.selectedCategory).toBe('All')
     expect(store.selectedMemberId).toBeNull()
     expect(store.categories).toEqual(['All'])
   })
 
-  it('fetches projects from mock API successfully', async () => {
+  it('fetches projects from API and builds dynamic unique categories', async () => {
+    const customProjects = [
+      ...mockApiProjects,
+      { ...mockApiProjects[0], id: 90, category: ' web application ' },
+      { ...mockApiProjects[1], id: 91, category: 'UI/UX Design' }
+    ]
+    globalThis.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      json: async () => customProjects
+    })
+
     const store = useProjectStore()
     await store.fetchProjects()
 
-    expect(store.projects.length).toBe(18)
-    expect(store.totalProjectsCount).toBe(18)
+    expect(store.projects).toHaveLength(10)
+    expect(store.totalProjectsCount).toBe(10)
     expect(store.loading).toBe(false)
     expect(store.error).toBeNull()
-    expect(store.categories).toContain('All')
-    expect(store.categories).toContain('Web Application & Analytics Dashboard')
+    expect(store.categories).toEqual(['All', 'Web Application', 'UI/UX Design'])
   })
 
-  it('filters projects by category correctly', async () => {
+  it('resets selectedCategory to All if previous category disappears after fetch', async () => {
+    const store = useProjectStore()
+    store.setSelectedCategory('Mobile App')
+    await store.fetchProjects()
+
+    expect(store.categories).toEqual(['All', 'Web Application'])
+    expect(store.selectedCategory).toBe('All')
+  })
+
+  it('filters projects by category, search keyword, and leadMemberId then resets', async () => {
     const store = useProjectStore()
     await store.fetchProjects()
 
-    const targetCategory = 'Web Application & Analytics Dashboard'
-    store.setSelectedCategory(targetCategory)
-    const filtered = store.filteredProjects
-    expect(filtered.length).toBeGreaterThan(0)
-    filtered.forEach(p => {
-      expect(p.category).toBe(targetCategory)
-    })
-  })
+    store.setSelectedCategory('Web Application')
+    expect(store.filteredProjects).toHaveLength(8)
 
-  it('filters projects by search keyword', async () => {
-    const store = useProjectStore()
-    await store.fetchProjects()
+    store.setSearchQuery('PAKAR-AIR')
+    expect(store.filteredProjects).toHaveLength(1)
+    expect(store.filteredProjects[0].leadMemberName).toBe('Alizha Tiara Syafahira')
 
-    store.setSearchQuery('Dashboard OBE')
-    const results = store.filteredProjects
-    expect(results.length).toBeGreaterThan(0)
-    expect(results[0].title).toContain('Dashboard OBE')
-  })
-
-  it('filters projects by leadMemberId and resets filters', async () => {
-    const store = useProjectStore()
-    await store.fetchProjects()
-
-    store.setSelectedMemberId(6)
-    expect(store.filteredProjects.length).toBeGreaterThan(0)
+    store.setSearchQuery('')
+    store.setSelectedMemberId(1)
+    expect(store.filteredProjects).toHaveLength(3)
     store.filteredProjects.forEach(p => {
-      expect(p.leadMemberId).toBe(6)
+      expect(p.leadMemberId).toBe(1)
     })
 
     store.resetFilters()
     expect(store.selectedMemberId).toBeNull()
     expect(store.selectedCategory).toBe('All')
     expect(store.searchQuery).toBe('')
-    expect(store.filteredProjects.length).toBe(18)
+    expect(store.filteredProjects).toHaveLength(8)
   })
 
   it('computes isEmpty correctly when no matches found', async () => {
     const store = useProjectStore()
     await store.fetchProjects()
 
-    store.setSearchQuery('NonExistentKeywordXYZ123')
-    expect(store.filteredProjects.length).toBe(0)
+    store.setSearchQuery('KataKunciTidakAdaXYZ')
+    expect(store.filteredProjects).toHaveLength(0)
     expect(store.isEmpty).toBe(true)
   })
 
-  it('handles simulated API error gracefully', async () => {
+  it('fetches single project detail via fallback list and handles 404 not found', async () => {
+    globalThis.fetch.mockImplementation(async (url) => {
+      if (String(url).endsWith('/projects/2')) {
+        return { ok: false, status: 404, statusText: 'Not Found' }
+      }
+      if (String(url).endsWith('/projects/999')) {
+        return { ok: false, status: 404, statusText: 'Not Found' }
+      }
+      return {
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        json: async () => mockApiProjects
+      }
+    })
+
+    const store = useProjectStore()
+    await store.fetchProjectById(2)
+    expect(store.detailError).toBeNull()
+    expect(store.currentProject?.title).toBe('WattCare - Electricity Usage Monitoring')
+
+    await store.fetchProjectById(999)
+    expect(store.currentProject).toBeNull()
+    expect(store.detailError).toContain('999')
+  })
+
+  it('handles simulated API error gracefully on list and detail', async () => {
     const store = useProjectStore()
     apiService.setSimulateError(true)
-    await store.fetchProjects()
 
+    await store.fetchProjects()
     expect(store.projects).toEqual([])
     expect(store.loading).toBe(false)
     expect(store.error).toBeTruthy()
     expect(store.isEmpty).toBe(false)
+
+    await store.fetchProjectById(1)
+    expect(store.currentProject).toBeNull()
+    expect(store.detailLoading).toBe(false)
+    expect(store.detailError).toBeTruthy()
   })
 })

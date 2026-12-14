@@ -11,26 +11,30 @@ describe('SearchBar Component', () => {
     })
     const input = wrapper.find('input')
     expect(input.attributes('placeholder')).toBe('Cari proyek...')
+    expect(input.attributes('aria-label')).toBe('Cari proyek...')
   })
 
-  it('emits update:modelValue on typing', async () => {
+  it('emits update:modelValue when typing into input', async () => {
     const wrapper = mount(SearchBar, {
       props: {
         modelValue: ''
       }
     })
     const input = wrapper.find('input')
-    await input.setValue('Vue 3')
+    await input.setValue('Laravel')
     expect(wrapper.emitted('update:modelValue')).toBeTruthy()
-    expect(wrapper.emitted('update:modelValue')[0]).toEqual(['Vue 3'])
+    expect(wrapper.emitted('update:modelValue')[0]).toEqual(['Laravel'])
   })
 
-  it('shows clear button only when modelValue is present and emits clear', async () => {
+  it('hides clear button when modelValue is empty and shows/emits clear when filled', async () => {
     const wrapper = mount(SearchBar, {
       props: {
-        modelValue: 'IoT'
+        modelValue: ''
       }
     })
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    await wrapper.setProps({ modelValue: 'WattCare' })
     const clearBtn = wrapper.find('button')
     expect(clearBtn.exists()).toBe(true)
 
