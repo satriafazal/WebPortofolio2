@@ -176,9 +176,9 @@ const backTarget = computed(() => {
       <div>
         <router-link
           :to="backTarget.path"
-          class="inline-flex items-center gap-1.5 text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas transition focus:outline-none"
+          class="inline-flex items-center gap-1.5 py-1 text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas hover:underline underline-offset-4 transition"
         >
-          <span>&larr; {{ backTarget.label }}</span>
+          <span class="text-safe">&larr; {{ backTarget.label }}</span>
         </router-link>
       </div>
 
@@ -193,7 +193,7 @@ const backTarget = computed(() => {
           </span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-sans font-medium tracking-tightest text-ink dark:text-canvas max-w-4xl leading-tight">
+        <h1 class="text-3xl sm:text-5xl font-sans font-medium tracking-tightest text-ink dark:text-canvas max-w-4xl leading-tight text-safe">
           {{ project.title }}
         </h1>
 
@@ -203,7 +203,7 @@ const backTarget = computed(() => {
             v-if="project.leadMemberId || project.leadMemberName"
             :to="project.leadMemberId ? `/team/${project.leadMemberId}` : undefined"
             draggable="false"
-            class="flex items-center gap-3 group focus:outline-none select-none"
+            class="flex items-center gap-3 group select-none"
             :title="project.leadMemberId ? 'Buka Profil Anggota' : undefined"
             @dragstart.prevent
           >
@@ -222,14 +222,14 @@ const backTarget = computed(() => {
           </component>
 
           <!-- Action Buttons -->
-          <div v-if="hasGithubUrl || hasLiveUrl" class="flex items-center gap-2.5 select-none" @dragstart.prevent>
+          <div v-if="hasGithubUrl || hasLiveUrl" class="flex flex-wrap items-center gap-2.5 select-none" @dragstart.prevent>
             <a
               v-if="hasGithubUrl"
               :href="project.githubUrl.trim()"
               target="_blank"
               rel="noopener noreferrer"
               draggable="false"
-              class="px-4 py-2 text-xs font-sans rounded-full border border-[var(--color-border)] text-ink dark:text-canvas hover:border-ink/40 dark:hover:border-white/30 transition"
+              class="px-4 py-2 text-xs font-sans rounded-full border border-[var(--color-border)] text-ink dark:text-canvas hover:border-ink/40 dark:hover:border-white/30 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition"
             >
               GitHub Repo
             </a>
@@ -275,13 +275,15 @@ const backTarget = computed(() => {
         </div>
 
         <!-- Thumbnails -->
-        <div v-if="galleryImages.length > 1" class="flex gap-3 overflow-x-auto pb-1">
+        <div v-if="galleryImages.length > 1" class="flex gap-3 overflow-x-auto p-1 -m-1 scrollbar-none" role="group" aria-label="Pilih gambar pratinjau">
           <button
             v-for="(img, idx) in galleryImages"
             :key="idx"
             type="button"
             class="w-24 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all bg-surface-muted dark:bg-[#181A20]"
-            :class="activeImageIndex === idx ? 'border-ink dark:border-canvas scale-102' : 'border-transparent opacity-50 hover:opacity-100'"
+            :class="activeImageIndex === idx ? 'border-ink dark:border-canvas' : 'border-transparent opacity-50 hover:opacity-100'"
+            :aria-label="`Tampilkan gambar ${idx + 1} dari ${galleryImages.length}`"
+            :aria-pressed="activeImageIndex === idx"
             @click="activeImageIndex = idx"
           >
             <img
@@ -310,7 +312,7 @@ const backTarget = computed(() => {
             <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
               Tujuan Proyek
             </h2>
-            <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1">
+            <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1 text-safe">
               {{ project.summary }}
             </p>
           </div>
@@ -320,7 +322,7 @@ const backTarget = computed(() => {
             <h2 class="text-xl sm:text-2xl font-sans font-semibold text-ink dark:text-canvas tracking-tight">
               Latar Belakang
             </h2>
-            <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1">
+            <p class="text-sm sm:text-base text-ink-muted leading-relaxed font-sans pt-1 text-safe">
               {{ project.description }}
             </p>
           </div>
@@ -337,7 +339,7 @@ const backTarget = computed(() => {
                 class="flex items-start gap-3 p-3.5 rounded-xl bg-surface-subtle dark:bg-[#181A20] border border-[var(--color-border)] text-xs sm:text-sm text-ink dark:text-canvas font-sans"
               >
                 <span class="font-sans text-xs text-ink-muted mt-0.5">{{ String(idx + 1).padStart(2, '0') }}</span>
-                <span>{{ feat }}</span>
+                <span class="min-w-0 text-safe">{{ feat }}</span>
               </div>
             </div>
           </div>
@@ -352,22 +354,22 @@ const backTarget = computed(() => {
                 v-for="(contributor, idx) in project.contributors"
                 :key="idx"
                 draggable="false"
-                class="flex items-center justify-between p-3.5 rounded-xl bg-surface dark:bg-[#181A20] border border-[var(--color-border)] select-none"
+                class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-3.5 rounded-xl bg-surface dark:bg-[#181A20] border border-[var(--color-border)] select-none"
                 @dragstart.prevent
               >
-                <div class="flex items-center gap-3">
-                  <span class="w-2 h-2 rounded-full bg-ink dark:bg-canvas"></span>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-ink dark:bg-canvas shrink-0"></span>
                   <component
                     :is="getMemberId(contributor.name) ? 'router-link' : 'span'"
                     :to="getMemberId(contributor.name) ? `/team/${getMemberId(contributor.name)}` : undefined"
                     :draggable="getMemberId(contributor.name) ? 'false' : undefined"
                     class="text-sm font-sans font-medium text-ink dark:text-canvas"
-                    :class="getMemberId(contributor.name) && 'hover:underline focus:outline-none cursor-pointer'"
+                    :class="getMemberId(contributor.name) && 'hover:underline cursor-pointer'"
                   >
                     {{ contributor.name }}
                   </component>
                 </div>
-                <span v-if="contributor.role" class="text-xs font-sans text-ink-muted">
+                <span v-if="contributor.role" class="text-xs font-sans text-ink-muted pl-5 sm:pl-0">
                   {{ contributor.role }}
                 </span>
               </div>

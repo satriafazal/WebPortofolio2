@@ -93,7 +93,7 @@ const handleQuickSearch = () => {
         <!-- Quick Search Pill -->
         <form
           @submit.prevent="handleQuickSearch"
-          class="max-w-xl mx-auto flex items-center p-1.5 rounded-full bg-surface dark:bg-[#1A1C22] border border-[var(--color-border)] shadow-input"
+          class="max-w-xl mx-auto flex items-center p-1.5 rounded-full bg-surface dark:bg-[#1A1C22] border border-[var(--color-border)] shadow-input transition-colors focus-within:border-ink/40 dark:focus-within:border-white/40"
         >
           <div class="pl-4 text-ink-muted" aria-hidden="true">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -105,14 +105,15 @@ const handleQuickSearch = () => {
             name="searchQuery"
             type="text"
             aria-label="Cari proyek atau teknologi"
-            placeholder="Cari proyek, topik, atau teknologi (mis. Vue, Laravel)..."
-            class="w-full px-3.5 py-2 text-xs sm:text-sm bg-transparent text-ink dark:text-canvas placeholder-ink-muted focus:outline-none"
+            placeholder="Cari proyek atau teknologi..."
+            class="w-full min-w-0 px-3 sm:px-3.5 py-2 text-sm bg-transparent text-ink dark:text-canvas placeholder-ink-muted focus-visible:!outline-none"
           />
           <button
             type="submit"
-            class="btn-multi-layer px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer"
+            class="btn-multi-layer shrink-0 px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer"
           >
-            Telusuri Proyek
+            <span class="sm:hidden">Cari</span>
+            <span class="hidden sm:inline">Telusuri Proyek</span>
           </button>
         </form>
 

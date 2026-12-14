@@ -37,7 +37,7 @@ const detailTarget = computed(() => {
 <template>
   <div
     draggable="false"
-    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] overflow-hidden shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 transition-all duration-200 flex flex-col h-full select-none"
+    class="group bg-surface dark:bg-[#181A20] rounded-card border border-[var(--color-border)] overflow-hidden shadow-card hover:shadow-card-hover hover:border-ink/20 dark:hover:border-white/20 active:scale-[0.99] focus-within:border-ink/30 dark:focus-within:border-white/30 transition-all duration-200 flex flex-col h-full select-none"
     @dragstart.prevent
   >
     
@@ -45,7 +45,7 @@ const detailTarget = computed(() => {
     <router-link
       :to="detailTarget"
       draggable="false"
-      class="relative w-full aspect-video overflow-hidden bg-surface-muted dark:bg-[#20232A] block focus:outline-none cursor-pointer"
+      class="relative w-full aspect-video overflow-hidden bg-surface-muted dark:bg-[#20232A] block cursor-pointer"
       :title="`Buka detail ${project.title}`"
     >
       <img
@@ -65,12 +65,14 @@ const detailTarget = computed(() => {
       </div>
 
       <!-- Category Badge Top Right -->
-      <div v-if="project.category" class="absolute top-3 right-3 sm:top-3.5 sm:right-3.5">
+      <div v-if="project.category" class="absolute top-3 left-3 right-3 sm:top-3.5 sm:right-3.5 flex justify-end">
         <BaseBadge
           variant="outline"
-          class="backdrop-blur-md !bg-canvas/90 dark:!bg-[#141414]/85 !text-ink dark:!text-canvas font-sans text-[10px]"
+          class="backdrop-blur-md !bg-canvas/90 dark:!bg-[#141414]/85 !text-ink dark:!text-canvas font-sans text-[10px] max-w-full"
+          :title="project.category"
         >
-          {{ project.category }}
+          <span class="truncate">
+          {{ project.category }}</span>
         </BaseBadge>
       </div>
     </router-link>
@@ -84,8 +86,11 @@ const detailTarget = computed(() => {
       </div>
 
       <!-- Title -->
-      <h3 class="font-sans font-semibold text-base text-ink dark:text-canvas group-hover:text-ink-secondary dark:group-hover:text-white transition-colors line-clamp-1 mb-2">
-        <router-link :to="detailTarget" draggable="false" class="focus:outline-none">
+      <h3
+        class="font-sans font-semibold text-base leading-snug text-ink dark:text-canvas group-hover:text-ink-secondary dark:group-hover:text-white transition-colors line-clamp-2 text-safe mb-2"
+        :title="project.title"
+      >
+        <router-link :to="detailTarget" draggable="false">
           {{ project.title }}
         </router-link>
       </h3>
@@ -117,7 +122,7 @@ const detailTarget = computed(() => {
         <router-link
           :to="detailTarget"
           draggable="false"
-          class="inline-flex items-center gap-1.5 text-ink dark:text-canvas hover:underline focus:outline-none"
+          class="inline-flex items-center gap-1.5 py-1 -my-1 text-ink dark:text-canvas hover:underline"
         >
           <span>Lihat Detail</span>
           <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -17,7 +17,7 @@ defineEmits(['select'])
   <div
     role="group"
     aria-label="Filter kategori proyek"
-    class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+    class="flex items-center gap-2 overflow-x-auto p-1 -m-1 scrollbar-none"
   >
     <button
       v-for="cat in categories"
@@ -25,7 +25,7 @@ defineEmits(['select'])
       type="button"
       draggable="false"
       :aria-pressed="(activeCategory || 'All').toLowerCase() === String(cat).toLowerCase()"
-      class="px-4 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all duration-150 cursor-pointer border select-none"
+      class="px-4 py-2 text-xs font-medium rounded-full whitespace-nowrap transition-all duration-150 cursor-pointer border select-none active:scale-95"
       :class="[
         (activeCategory || 'All').toLowerCase() === String(cat).toLowerCase()
           ? 'bg-ink text-canvas dark:bg-canvas dark:text-ink border-ink dark:border-canvas shadow-subtle'

@@ -87,7 +87,7 @@ const memberProjects = computed(() => {
       <!-- Member Header Profile Box -->
       <div
         draggable="false"
-        class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-8 sm:p-12 shadow-card select-none"
+        class="bg-surface-subtle dark:bg-[#181A20] rounded-card border border-border/40 p-6 sm:p-12 shadow-card select-none"
         @dragstart.prevent
       >
         <div class="flex flex-col md:flex-row items-start md:items-center gap-8">
@@ -111,12 +111,12 @@ const memberProjects = computed(() => {
           </div>
 
           <!-- Info -->
-          <div class="space-y-3 flex-grow">
+          <div class="space-y-3 flex-grow min-w-0">
             <div class="text-xs font-sans text-ink-secondary dark:text-ink-muted">
               {{ member.role }}
             </div>
 
-            <h1 class="text-3xl sm:text-4xl font-sans font-medium tracking-tight text-ink dark:text-canvas">
+            <h1 class="text-3xl sm:text-4xl font-sans font-medium tracking-tight text-ink dark:text-canvas text-safe">
               {{ member.name }}
             </h1>
 
@@ -142,7 +142,7 @@ const memberProjects = computed(() => {
               v-if="member.email"
               :href="`mailto:${member.email}`"
               draggable="false"
-              class="px-5 py-2.5 rounded-full bg-ink text-canvas dark:bg-canvas dark:text-ink text-center font-medium hover:opacity-90 transition"
+              class="px-5 py-2.5 rounded-full bg-ink text-canvas dark:bg-canvas dark:text-ink text-center font-medium hover:opacity-90 active:scale-[0.98] transition"
             >
               Kirim Email
             </a>
@@ -152,7 +152,7 @@ const memberProjects = computed(() => {
               target="_blank"
               rel="noopener noreferrer"
               draggable="false"
-              class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
+              class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition"
             >
               GitHub Profil &rarr;
             </a>
@@ -162,7 +162,7 @@ const memberProjects = computed(() => {
               target="_blank"
               rel="noopener noreferrer"
               draggable="false"
-              class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 transition"
+              class="px-5 py-2 rounded-full border border-border text-ink dark:text-canvas text-center hover:border-ink/40 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition"
             >
               LinkedIn &rarr;
             </a>
@@ -172,7 +172,7 @@ const memberProjects = computed(() => {
 
         <!-- Contribution Banner -->
         <div class="mt-8 pt-6 border-t border-border/30 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3">
-          <div class="font-sans text-ink dark:text-canvas">
+          <div class="font-sans text-ink dark:text-canvas text-safe">
             <strong class="font-medium text-ink-muted font-sans uppercase text-[11px] block sm:inline mr-2">Fokus:</strong>
             {{ member.contribution }}
           </div>
@@ -184,13 +184,13 @@ const memberProjects = computed(() => {
 
       <!-- Dynamic Projects Section -->
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
-          <h2 class="text-2xl sm:text-3xl font-sans font-medium tracking-tight text-ink dark:text-canvas">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
+          <h2 class="text-2xl sm:text-3xl font-sans font-medium tracking-tight text-ink dark:text-canvas text-safe min-w-0">
             Proyek oleh <span class="font-serif italic font-normal text-[1.1em]">{{ member.name }}</span>
           </h2>
           <router-link
             to="/team"
-            class="text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas transition"
+            class="shrink-0 whitespace-nowrap py-1 text-xs font-sans text-ink-muted hover:text-ink dark:hover:text-canvas hover:underline underline-offset-4 transition"
           >
             &larr; Lihat Semua Anggota
           </router-link>
@@ -200,7 +200,7 @@ const memberProjects = computed(() => {
           v-if="projectStore.error"
           title="Gagal Memuat Proyek Anggota"
           :message="projectStore.error"
-          @retry="projectStore.fetchProjects"
+          @retry="projectStore.fetchProjects()"
         />
 
         <StateLoading
