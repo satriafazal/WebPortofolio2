@@ -102,11 +102,10 @@ const breadcrumbs = computed(() => {
 </script>
 
 <template>
-  <!-- Sticky Breadcrumb Bar: Tepat di Bawah Navbar Fixed (top-16) dan Opaque Tanpa Garis Pembatas -->
+  <!-- Sticky Breadcrumb Bar: Tepat di Bawah Navbar Fixed (top-16) dengan efek transparan sama seperti Navbar -->
   <div
     v-if="!isHome"
-    class="sticky top-16 z-[90] py-3 px-6 select-none shadow-sm transition-colors"
-    style="background-color: var(--color-bg);"
+    class="sticky top-16 z-[90] py-3 px-6 select-none bg-[var(--color-bg)]/95 backdrop-blur-md transition-colors duration-200"
   >
     <div class="max-w-[1280px] mx-auto">
       <nav class="flex items-center gap-2 text-xs font-sans text-ink-muted overflow-x-auto whitespace-nowrap scrollbar-none" aria-label="Breadcrumb">

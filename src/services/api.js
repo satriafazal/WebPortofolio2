@@ -5,10 +5,22 @@
  */
 
 // Otomatis bersihkan URL jika ada trailing '/:endpoint' atau '/'
-const rawEnvUrl = (import.meta.env?.VITE_MOCKAPI_URL || '').trim()
-const BASE_URL = (rawEnvUrl || 'https://6b05bbbbdb01cf463608ffe1.mockapi.io/api/v1')
-  .replace(/\/:endpoint\/?$/, '')
-  .replace(/\/$/, '')
+const normalizeApiBaseUrl = (url) =>
+  (url || '')
+    .trim()
+    .replace(/\/:endpoint\/?$/, '')
+    .replace(/\/$/, '')
+
+const BASE_URL =
+  normalizeApiBaseUrl(import.meta.env?.VITE_MOCKAPI_URL) ||
+  'https://6b05bbbbdb01cf463608ffe1.mockapi.io/api/v1'
+
+const MESSAGES_BASE_URL =
+  normalizeApiBaseUrl(import.meta.env?.VITE_MOCKAPI_MESSAGES_URL) || BASE_URL
+
+const MESSAGES_ENDPOINT = MESSAGES_BASE_URL.endsWith('/messages')
+  ? MESSAGES_BASE_URL
+  : `${MESSAGES_BASE_URL}/messages`
 
 const STORAGE_KEY = 'simulate_api_error'
 
@@ -53,6 +65,10 @@ export const apiService = {
 
   getBaseUrl() {
     return BASE_URL
+  },
+
+  getMessagesEndpoint() {
+    return MESSAGES_ENDPOINT
   },
 
   /**
@@ -270,22 +286,32 @@ export const apiService = {
       submittedAt
     }
 
-    try {
-      // Coba kirim ke endpoint /messages di MockAPI / SQLite server
-      await fetch(`${BASE_URL}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-    } catch (e) {
-      console.warn('POST /messages log:', e.message)
+    const response = await fetch(MESSAGES_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+
+    if (!response.ok) {
+      const err = new Error(
+        response.status === 404
+          ? 'Endpoint /messages belum aktif di MockAPI. Buat resource "messages" di MockAPI atau isi VITE_MOCKAPI_MESSAGES_URL.'
+          : `Gagal menyimpan pesan ke server API (HTTP ${response.status} ${response.statusText}).`
+      )
+      err.status = response.status
+      throw err
     }
 
+    const savedRecord = await response.json()
+
     return {
-      status: 201,
+      status: response.status || 201,
       success: true,
       message: `Terima kasih, ${formData.name}! Pesan Anda telah berhasil terkirim ke server API tim.`,
-      receivedData: payload
+      receivedData: savedRecord
     }
   }
 }

@@ -1,5 +1,7 @@
 # WebPortofolio2 — Kelompok 2
 
+🌐 **Link Live Project:** https://portofoliokelompok2.vercel.app/
+
 ---
 
 ## Anggota Kelompok 2
@@ -46,6 +48,6 @@ Progres pekerjaan tim dikelola melalui GitHub Projects (**12 item — 2 Sprint**
 - **Styling:** Tailwind CSS
 - **Testing:** Vitest + Vue Test Utils
 - **API & Data:** MockAPI REST Endpoint
-- **Hosting:** Vercel
+- **Hosting:** [Vercel](https://portofoliokelompok2.vercel.app/)
 
 ---

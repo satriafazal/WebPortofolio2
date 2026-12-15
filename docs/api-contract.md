@@ -10,6 +10,8 @@ Konfigurasi URL dasar API diatur melalui variabel environment `VITE_MOCKAPI_URL`
 
 ```env
 VITE_MOCKAPI_URL=https://6b05bbbbdb01cf463608ffe1.mockapi.io/api/v1
+# Opsional bila resource /messages berada di project MockAPI terpisah
+VITE_MOCKAPI_MESSAGES_URL=
 ```
 
 | Environment | Base URL | Keterangan |
@@ -32,7 +34,7 @@ Hasil verifikasi langsung terhadap `https://6b05bbbbdb01cf463608ffe1.mockapi.io/
 | `GET` | *(client-side)* | `getFeaturedProjects()` | `200 OK` (via `/projects`) | Memfilter `featured === true` (fallback 3 item pertama jika kosong). |
 | `GET` | `/team` | `getTeamMembers()` | `200 OK` (6 item) | Mengembalikan daftar 6 anggota tim dan menormalisasi `id` serta `skills`. |
 | `GET` | *(client-side)* | `getTeamMemberById(id)` | `200 OK` (via `/team`) | Mengambil list dari `GET /team` lalu mencocokkan `Number(m.id) === Number(id)` (karena `GET /team/:id` mengembalikan `404`). |
-| `POST` | `/messages` | `submitContact(formData)` | `404 Not Found` (resource `/messages` belum aktif di MockAPI) | `apiService` memvalidasi field wajib (`name`, `email`, `message`), mengirim `POST /messages`, dan tetap mengembalikan respons `201` terstruktur. |
+| `POST` | `/messages` | `submitContact(formData)` | Menunggu setup resource `/messages` | `apiService` memvalidasi field wajib (`name`, `email`, `message`), mengirim `POST` ke `VITE_MOCKAPI_MESSAGES_URL` (atau `VITE_MOCKAPI_URL/messages`), mengecek `response.ok`, lalu mengembalikan respons `201` beserta record tersimpan. |
 
 ---
 

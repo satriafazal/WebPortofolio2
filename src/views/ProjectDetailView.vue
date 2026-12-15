@@ -249,13 +249,16 @@ const backTarget = computed(() => {
 
       <!-- Visual Preview -->
       <div class="space-y-4 select-none" draggable="false" @dragstart.prevent>
-        <div class="w-full aspect-[16/9] md:aspect-[21/9] rounded-card overflow-hidden bg-surface-muted dark:bg-[#181A20] border border-[var(--color-border)] shadow-card">
+        <div
+          class="w-full rounded-card overflow-hidden bg-surface-muted dark:bg-[#181A20] border border-[var(--color-border)] shadow-card flex items-center justify-center"
+          :class="(!activeImage || imageError) && 'aspect-[16/9] md:aspect-[21/9]'"
+        >
           <img
             v-if="activeImage && !imageError"
             :src="activeImage"
             :alt="project.title"
             draggable="false"
-            class="w-full h-full object-cover transition-opacity duration-200"
+            class="w-full h-auto max-h-[75vh] object-contain transition-opacity duration-200"
             @error="imageError = true"
           />
           <div
