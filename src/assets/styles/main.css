@@ -58,6 +58,13 @@
     font-family: 'Geist', -apple-system, sans-serif;
     letter-spacing: -0.02em;
   }
+
+  /* Perkecil bullet masking input password agar proporsional (font Geist memiliki glyph ● besar) */
+  input[type='password']:not(:placeholder-shown) {
+    font-family: Verdana, system-ui, -apple-system, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
 }
 
 /* Flipped Video & Editorial Overlay */

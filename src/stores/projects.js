@@ -9,9 +9,11 @@ export const useProjectStore = defineStore('projects', {
     loading: false,
     featuredLoading: false,
     detailLoading: false,
+    mutating: false,
     error: null,
     featuredError: null,
     detailError: null,
+    mutationError: null,
     searchQuery: '',
     selectedCategory: 'All',
     selectedMemberId: null
@@ -133,6 +135,91 @@ export const useProjectStore = defineStore('projects', {
         this.detailError = err.message || 'Gagal mengambil detail proyek.'
       } finally {
         this.detailLoading = false
+      }
+    },
+
+    /**
+     * Menambahkan proyek baru ke MockAPI (POST /projects)
+     */
+    async createProject(projectData) {
+      this.mutating = true
+      this.mutationError = null
+      try {
+        const res = await apiService.createProject(projectData)
+        if (res.data) {
+          this.projects.push(res.data)
+        }
+        return res.data
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal menambahkan proyek baru.'
+        throw err
+      } finally {
+        this.mutating = false
+      }
+    },
+
+    /**
+     * Memperbarui proyek di MockAPI (PUT /projects/:id)
+     */
+    async updateProject(id, projectData, recordKey = null) {
+      this.mutating = true
+      this.mutationError = null
+      const matchesTarget = (p) => {
+        if (recordKey) {
+          const currentKey = p._recordKey || (p.id !== undefined ? `id:${p.id}` : undefined)
+          return currentKey === recordKey
+        }
+        return String(p._apiId ?? p.id) === String(id)
+      }
+      try {
+        const res = await apiService.updateProject(id, projectData)
+        const updated = res.data
+        const idx = this.projects.findIndex(matchesTarget)
+        if (idx !== -1 && updated) {
+          this.projects[idx] = updated
+        }
+        if (this.currentProject && matchesTarget(this.currentProject)) {
+          this.currentProject = updated
+        }
+        return updated
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal memperbarui data proyek.'
+        throw err
+      } finally {
+        this.mutating = false
+      }
+    },
+
+    /**
+     * Menghapus proyek dari MockAPI (DELETE /projects/:id)
+     */
+    async deleteProject(id, recordKey = null) {
+      this.mutating = true
+      this.mutationError = null
+      const matchesTarget = (p) => {
+        if (recordKey) {
+          const currentKey = p._recordKey || (p.id !== undefined ? `id:${p.id}` : undefined)
+          return currentKey === recordKey
+        }
+        return String(p._apiId ?? p.id) === String(id)
+      }
+      try {
+        await apiService.deleteProject(id)
+        this.projects = this.projects.filter(p => !matchesTarget(p))
+        if (this.currentProject && matchesTarget(this.currentProject)) {
+          this.currentProject = null
+        }
+        const hasSelected = this.categories.some(
+          c => c.toLowerCase() === (this.selectedCategory || 'All').toLowerCase()
+        )
+        if (!hasSelected) {
+          this.selectedCategory = 'All'
+        }
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal menghapus proyek.'
+        throw err
+      } finally {
+        this.mutating = false
       }
     },
 

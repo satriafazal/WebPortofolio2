@@ -7,8 +7,10 @@ export const useTeamStore = defineStore('team', {
     currentMember: null,
     loading: false,
     detailLoading: false,
+    mutating: false,
     error: null,
-    detailError: null
+    detailError: null,
+    mutationError: null
   }),
 
   getters: {
@@ -52,6 +54,76 @@ export const useTeamStore = defineStore('team', {
         this.detailError = err.message || 'Gagal memuat profil anggota dari API.'
       } finally {
         this.detailLoading = false
+      }
+    },
+
+    async createMember(memberData) {
+      this.mutating = true
+      this.mutationError = null
+      try {
+        const res = await apiService.createTeamMember(memberData)
+        if (res.data) {
+          this.members.push(res.data)
+        }
+        return res.data
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal menambahkan anggota tim.'
+        throw err
+      } finally {
+        this.mutating = false
+      }
+    },
+
+    async updateMember(id, memberData, recordKey = null) {
+      this.mutating = true
+      this.mutationError = null
+      const matchesTarget = (m) => {
+        if (recordKey) {
+          const currentKey = m._recordKey || (m.id !== undefined ? `id:${m.id}` : undefined)
+          return currentKey === recordKey
+        }
+        return String(m._apiId ?? m.id) === String(id)
+      }
+      try {
+        const res = await apiService.updateTeamMember(id, memberData)
+        const updated = res.data
+        const idx = this.members.findIndex(matchesTarget)
+        if (idx !== -1 && updated) {
+          this.members[idx] = updated
+        }
+        if (this.currentMember && matchesTarget(this.currentMember)) {
+          this.currentMember = updated
+        }
+        return updated
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal memperbarui profil anggota.'
+        throw err
+      } finally {
+        this.mutating = false
+      }
+    },
+
+    async deleteMember(id, recordKey = null) {
+      this.mutating = true
+      this.mutationError = null
+      const matchesTarget = (m) => {
+        if (recordKey) {
+          const currentKey = m._recordKey || (m.id !== undefined ? `id:${m.id}` : undefined)
+          return currentKey === recordKey
+        }
+        return String(m._apiId ?? m.id) === String(id)
+      }
+      try {
+        await apiService.deleteTeamMember(id)
+        this.members = this.members.filter(m => !matchesTarget(m))
+        if (this.currentMember && matchesTarget(this.currentMember)) {
+          this.currentMember = null
+        }
+      } catch (err) {
+        this.mutationError = err.message || 'Gagal menghapus anggota tim.'
+        throw err
+      } finally {
+        this.mutating = false
       }
     }
   }

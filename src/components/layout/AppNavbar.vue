@@ -65,7 +65,7 @@ const isActive = (path) => {
 
 <template>
   <header
-    class="fixed top-0 left-0 right-0 z-[100] h-16 border-b border-[var(--color-border)] bg-[var(--color-bg)]/95 backdrop-blur-md select-none transition-colors duration-200"
+    class="fixed top-0 left-0 right-0 z-[100] h-16 border-b border-[var(--color-border)] bg-transparent backdrop-blur-md select-none transition-colors duration-200"
   >
     <div class="max-w-[1280px] mx-auto px-6 h-full flex items-center justify-between">
       <!-- Brand Logo / Typographic Wordmark: KELOMPOK 2 -->
