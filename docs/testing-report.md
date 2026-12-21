@@ -12,7 +12,7 @@ Pengujian dibagi menjadi dua lapisan yang saling melengkapi agar pengecekan cepa
    - Berjalan di lingkungan simulasi DOM (`jsdom`) melalui perintah `npm run test:unit`.
    - Fokus memverifikasi logika internal (*Pinia stores*, normalisasi data API, validasi filter) dan perilaku komponen UI terisolasi (`BaseButton`, `SearchBar`, `AppBreadcrumb`, `ProjectDetailView`).
 2. **Layer 2 — End-to-End (E2E) Browser Test (`Selenium + Test Cases .xlsx`)**
-   - Menggunakan dokumen kasus uji terstruktur pada [WebPortofolio2_TestCases.xlsx](file:///home/satriafzl/WebPortofolio2/docs/WebPortofolio2_TestCases.xlsx) (format 10 kolom: *Scenario ID, Case ID, Test Scenario, Type, Test Case, Pre Condition, Steps, Steps Description, Expected Result, Status*).
+   - Menggunakan dokumen kasus uji terstruktur pada [TestCase_WebKelompok2.xlsx](file:///home/satriafzl/WebPortofolio2/docs/TestCase_WebKelompok2.xlsx) (format 10 kolom: *Scenario ID, Case ID, Test Scenario, Type, Test Case, Pre Condition, Steps, Steps Description, Expected Result, Status*).
    - Dijalankan langsung di browser **Chromium** menggunakan skrip lokal `tests/selenium/run_selenium.py` terhadap server Vite dan data live MockAPI, lalu menyimpan bukti tangkapan layar (*screenshot*) per `Case ID` ke folder lokal `docs/evidence/`.
    - > **Catatan Repository:** Skrip runner Selenium (`tests/selenium/`) dan gambar bukti (`docs/evidence/`) sengaja dimasukkan ke `.gitignore` agar tetap berada di mesin lokal dan tidak ikut ter-push ke repository.
 
@@ -22,8 +22,8 @@ Pengujian dibagi menjadi dua lapisan yang saling melengkapi agar pengecekan cepa
 
 | Jenis Pengujian | Tools / Framework | Cakupan | Hasil Aktual |
 |---|---|---|---|
-| **Unit & Component Test** | Vitest `v3.2.7`, `@vue/test-utils`, `jsdom`, Pinia | 6 file spec di `src/__tests__/` | **26 / 26 PASS** (`100%`) |
-| **E2E Browser Test** | Selenium WebDriver (Chromium Headless) + `openpyxl` | 36 kasus uji (24 Positive, 12 Negative) di 6 sheet halaman | **36 / 36 PASS** (`100%`) |
+| **Unit & Component Test** | Vitest `v3.2.7`, `@vue/test-utils`, `jsdom`, Pinia | 9 file spec di `src/__tests__/` | **43 / 43 PASS** (`100%`) |
+| **E2E Browser Test** | Selenium WebDriver (Chromium Headless) + `openpyxl` | 47 kasus uji (32 Positive, 15 Negative) di 7 sheet halaman | **47 / 47 PASS** (`100%`) |
 | **Production Build** | Vite (`npm run build`) | Bundling seluruh modul Vue, Router, Pinia, Tailwind CSS | **Sukses** (0 error) |
 
 ---
@@ -82,21 +82,48 @@ Menguji halaman [ProjectDetailView.vue](file:///home/satriafzl/WebPortofolio2/sr
 2. **Fallback visual saat gambar kosong**: ketika `thumbnail: ""` dan `gallery: [""]`, halaman tidak merender tag `<img>` rusak melainkan menampilkan placeholder editorial (`Pratinjau visual proyek belum tersedia`) serta tombol kembali kontekstual ke profil anggota.
 3. **State Error 404**: saat ID proyek tidak ditemukan (`999`), komponen `StateError` menampilkan judul `Proyek Tidak Ditemukan`.
 
+#### G. [apiService.spec.js](file:///home/satriafzl/WebPortofolio2/src/__tests__/apiService.spec.js) (7/7 PASS)
+Menguji `apiService` pada [api.js](file:///home/satriafzl/WebPortofolio2/src/services/api.js):
+1. **Pengiriman `POST /messages` sukses (`201`)**: memastikan payload dikirim ke endpoint `/messages` dan mengembalikan data record tersimpan dari MockAPI.
+2. **Validasi `400`**: melempar error terstruktur bila field wajib (`name`, `email`, `message`) kosong.
+3. **Penanganan `404`**: melempar error informatif jika resource `/messages` belum aktif.
+4. **Simulasi `500`**: menghormati `apiService.setSimulateError(true)` dengan error status `500`.
+5. **Pesan error jaringan offline**: mengubah error `TypeError` saat koneksi terputus menjadi pesan ramah pengguna dengan status `0`.
+6. **Operasi `POST`, `PUT`, `DELETE` proyek & anggota tim**: memverifikasi seluruh method CRUD mengarah ke endpoint `/projects` dan `/team` dengan header serta status respon yang sesuai.
+7. **Resolusi ID custom MockAPI**: memastikan record baru dari MockAPI tetap resolves ID secara akurat (`id` diprioritaskan, fallback ke kolom Object ID custom seperti `team`), tidak tertukar dengan field teks `message`, serta menolak ID `undefined`.
+
+#### H. [teamCrud.spec.js](file:///home/satriafzl/WebPortofolio2/src/__tests__/teamCrud.spec.js) (8/8 PASS)
+Menguji alur otentikasi dan panel CRUD internal ([LoginView.vue](file:///home/satriafzl/WebPortofolio2/src/views/LoginView.vue), [TeamCrudView.vue](file:///home/satriafzl/WebPortofolio2/src/views/TeamCrudView.vue), dan [App.vue](file:///home/satriafzl/WebPortofolio2/src/App.vue)):
+1. **Route guard `/teamcrud`**: akses tanpa sesi login otomatis diarahkan ke `/login?redirect=/teamcrud`.
+2. **Login valid & redirect**: mengisi username dan kata sandi valid menyimpan sesi di `localStorage` dan masuk ke `/teamcrud`.
+3. **Create & Delete proyek**: menambah proyek baru lewat modal (`POST`), menampilkan pop-up feedback natural, lalu menghapusnya melalui dialog konfirmasi (`DELETE`).
+4. **Mode layout standalone**: memastikan route `/login` dan `/teamcrud` tidak merender `AppNavbar`, `AppBreadcrumb`, dan `AppFooter` publik, sementara `/` tetap merendernya.
+5. **SearchBar & pill filter `Project by`**: memastikan filter anggota dan pencarian menyaring daftar proyek secara reaktif.
+6. **Penghapusan anggota tanpa bentrok ID**: menghapus anggota baru dengan kunci custom MockAPI tanpa ikut menghapus anggota lama `#1`.
+7. **Auto-dismiss pop-up feedback**: memastikan floating pop-up countdown (`4s`) otomatis tertutup setelah durasi timer berakhir.
+8. **Paginasi 6 item & sticky tab bar**: menguji pembagian 8 proyek menjadi 2 halaman (`Halaman 1 dari 2` -> `Halaman 2 dari 2`) dan keberadaan bar tab sticky.
+
+#### I. [ContactView.spec.js](file:///home/satriafzl/WebPortofolio2/src/__tests__/ContactView.spec.js) (2/2 PASS)
+Menguji notifikasi floating pop-up pada [ContactView.vue](file:///home/satriafzl/WebPortofolio2/src/views/ContactView.vue):
+1. **Sukses kirim pesan**: menampilkan `ToastNotification` (`Pesan Terkirim`, nama, subjek, timer `4s`), mereset form, dan otomatis menghilang setelah timer habis.
+2. **Gagal kirim pesan**: menampilkan toast error (`Gagal Mengirim Pesan`) saat pengiriman API gagal.
+
 ---
 
-## 4. Penjelasan Teknis Layer 2 (`Selenium + WebPortofolio2_TestCases.xlsx`)
+## 4. Penjelasan Teknis Layer 2 (`Selenium + TestCase_WebKelompok2.xlsx`)
 
-Seluruh kasus uji E2E terdokumentasi di [WebPortofolio2_TestCases.xlsx](file:///home/satriafzl/WebPortofolio2/docs/WebPortofolio2_TestCases.xlsx) dengan susunan sheet:
+Seluruh kasus uji E2E terdokumentasi di [TestCase_WebKelompok2.xlsx](file:///home/satriafzl/WebPortofolio2/docs/TestCase_WebKelompok2.xlsx) dengan susunan sheet:
 
 | Sheet | Cakupan Halaman / Modul | Total Kasus | Positive | Negative | Status |
 |---|---|---|---|---|---|
 | `Page Beranda` | Hero, Quick Search, 3 Sorotan Proyek Acak, CTA Tim, Simulasi Error | 6 | 5 | 1 | **6/6 PASS** |
-| `Page Showcase Proyek` | Grid 18 proyek, Filter Kategori Dinamis, SearchBar, Filter `?member=`, Paginasi 3 halaman, Empty & Error State | 7 | 5 | 2 | **7/7 PASS** |
-| `Page Detail Proyek` | 6 komponen konten asli API, sanitasi link kosong, fallback visual, navigasi kontributor, 404 | 6 | 5 | 1 | **6/6 PASS** |
+| `Page Showcase Proyek` | Grid 18 proyek, Filter Kategori Dinamis (`Web Application` & `Mobile Application`), SearchBar, Filter `?member=`, Paginasi 3 halaman, Empty & Error State | 7 | 5 | 2 | **7/7 PASS** |
+| `Page Detail Proyek` | 6 komponen konten asli API, galeri thumbnail adaptif (`max-h-[75vh] object-contain`), sanitasi link kosong, fallback visual, navigasi kontributor, 404 | 6 | 5 | 1 | **6/6 PASS** |
 | `Page Tim & Anggota` | 6 anggota Kelompok 2, detail profil `/team/1`, proyek anggota, 404 anggota, Error State | 5 | 3 | 2 | **5/5 PASS** |
-| `Page Kontak` | Struktur tanpa card Tautan Tim, kirim pesan + modal sukses, validasi kosong/email/pesan < 10 char, Error API 500 | 6 | 2 | 4 | **6/6 PASS** |
-| `Navigasi & Breadcrumb` | Breadcrumb 2 alur utama, Dark/Light mode toggle, Card anti-drag (`draggable="false"`), Responsif mobile (`390x844`), 404 NotFound | 6 | 5 | 1 | **6/6 PASS** |
-| **Total** | Seluruh halaman (`Master Semua Kasus Uji` + `Ringkasan & Metrik`) | **36** | **25** | **11** | **36/36 PASS** |
+| `Page Kontak` | Struktur tanpa card Tautan Tim, kirim pesan nyata ke MockAPI `/messages` dengan floating pop-up toast berbatas waktu, subjek default opsional, validasi kosong/nama < 2 char/email/pesan < 10 char, Error API 500 | 8 | 3 | 5 | **8/8 PASS** |
+| `Navigasi & Breadcrumb` | Breadcrumb transparan blur (`backdrop-blur-md`) 2 alur utama, Dark/Light mode toggle, Card anti-drag (`draggable="false"`), Responsif mobile (`390x844`), 404 NotFound | 6 | 5 | 1 | **6/6 PASS** |
+| `Page Login & Admin CRUD` | Route guard `/teamcrud`, validasi `/login` + toggle password, mode standalone, SearchBar, pill filter `Project by`, Paginasi 6 item, sticky tab bar, CRUD Proyek & Anggota (`POST`/`PUT`/`DELETE`), hapus Pesan Masuk, floating pop-up countdown tengah atas, & responsif mobile `390x844` | 9 | 6 | 3 | **9/9 PASS** |
+| **Total** | Seluruh halaman (`Master Semua Kasus Uji` + `Ringkasan & Metrik`) | **47** | **32** | **15** | **47/47 PASS** |
 
 *(Setiap kasus uji memiliki bukti screenshot otomatis di folder lokal `docs/evidence/<Case_ID>.png`.)*
 
@@ -114,7 +141,7 @@ Pastikan Python `selenium` dan `openpyxl` sudah terpasang (`pip install selenium
 ```bash
 python3 tests/selenium/run_selenium.py
 ```
-Skrip tersebut otomatis menyalakan Vite dev server lokal sementara, menjalankan seluruh 36 skenario di Chromium headless, menyimpan screenshot ke `docs/evidence/`, memperbarui kolom `Status` di `docs/WebPortofolio2_TestCases.xlsx`, dan menutup server kembali.
+Skrip tersebut otomatis menyalakan Vite dev server lokal sementara, menjalankan seluruh 47 skenario di Chromium headless, menyimpan screenshot ke `docs/evidence/`, memperbarui kolom `Status` di `docs/TestCase_WebKelompok2.xlsx`, dan menutup server kembali.
 
 ### Memeriksa Build Produksi
 ```bash

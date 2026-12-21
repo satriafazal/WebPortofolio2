@@ -1,10 +1,9 @@
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { apiService } from '@/services/api'
 import { useTeamStore } from '@/stores/team'
-import BaseBadge from '@/components/common/BaseBadge.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
-import BaseModal from '@/components/common/BaseModal.vue'
+import ToastNotification from '@/components/common/ToastNotification.vue'
 
 const teamStore = useTeamStore()
 
@@ -60,16 +59,13 @@ const touched = reactive({
 })
 
 const isSubmitting = ref(false)
-const submitStatus = ref('idle') // 'idle' | 'loading' | 'success' | 'error'
-const serverError = ref('')
-const showSuccessModal = ref(false)
-const submittedSummary = ref(null)
+const feedback = ref(null)
+
+const showFeedback = (type, title, message) => {
+  feedback.value = { id: Date.now(), type, title, message }
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
-const hasValidationErrors = computed(() =>
-  Boolean(errors.name || errors.email || errors.message)
-)
 
 const validateField = (field) => {
   if (field === 'name') {
@@ -117,20 +113,8 @@ const handleBlur = (field) => {
 }
 
 const handleInput = (field) => {
-  if (submitStatus.value === 'success') {
-    submitStatus.value = 'idle'
-  }
-  if (serverError.value) {
-    serverError.value = ''
-    if (submitStatus.value === 'error') {
-      submitStatus.value = 'idle'
-    }
-  }
   if (field && (touched[field] || errors[field])) {
     validateField(field)
-    if (submitStatus.value === 'error' && !serverError.value && !hasValidationErrors.value) {
-      submitStatus.value = 'idle'
-    }
   }
 }
 
@@ -161,16 +145,13 @@ const validateForm = () => {
 }
 
 const handleSubmit = async () => {
-  serverError.value = ''
-
   if (!validateForm()) {
-    submitStatus.value = 'error'
+    showFeedback('error', 'Data Belum Lengkap', 'Periksa kembali kolom yang ditandai sebelum mengirim pesan.')
     focusFirstInvalidField()
     return
   }
 
   isSubmitting.value = true
-  submitStatus.value = 'loading'
 
   const payload = {
     name: form.name.trim(),
@@ -182,9 +163,11 @@ const handleSubmit = async () => {
   try {
     await apiService.submitContact(payload)
 
-    submittedSummary.value = payload
-    submitStatus.value = 'success'
-    showSuccessModal.value = true
+    showFeedback(
+      'success',
+      'Pesan Terkirim',
+      `Terima kasih ${payload.name}, pesan "${payload.subject}" berhasil dikirim.`
+    )
 
     form.name = ''
     form.email = ''
@@ -197,8 +180,11 @@ const handleSubmit = async () => {
     errors.email = ''
     errors.message = ''
   } catch (err) {
-    submitStatus.value = 'error'
-    serverError.value = err?.message || 'Pengiriman pesan gagal. Silakan periksa koneksi lalu coba lagi.'
+    showFeedback(
+      'error',
+      'Gagal Mengirim Pesan',
+      err?.message || 'Pengiriman pesan gagal. Silakan periksa koneksi lalu coba lagi.'
+    )
   } finally {
     isSubmitting.value = false
   }
@@ -233,66 +219,6 @@ const handleSubmit = async () => {
           <p class="text-xs font-sans text-ink-muted">
             Kolom bertanda bintang (<span class="text-red-600 dark:text-red-400">*</span>) wajib diisi.
           </p>
-        </div>
-
-        <!-- Feedback Status: Loading -->
-        <div
-          v-if="submitStatus === 'loading'"
-          role="status"
-          aria-live="polite"
-          class="p-4 rounded-2xl bg-surface-subtle dark:bg-[#20232A] border border-[var(--color-border)] text-ink-secondary dark:text-ink-muted text-xs font-sans flex items-center gap-3"
-        >
-          <span class="w-2 h-2 rounded-full bg-ink dark:bg-canvas animate-pulse shrink-0"></span>
-          <span>Sedang mengirim pesan Anda ke server API...</span>
-        </div>
-
-        <!-- Feedback Status: Sukses -->
-        <div
-          v-else-if="submitStatus === 'success' && submittedSummary"
-          role="status"
-          aria-live="polite"
-          class="p-4 sm:p-5 rounded-2xl bg-surface-subtle dark:bg-[#20232A] border border-success/25 dark:border-emerald-500/30 text-xs font-sans flex items-start justify-between gap-3"
-        >
-          <div class="flex items-start gap-3 min-w-0">
-            <span class="mt-1 w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <div class="space-y-1 leading-relaxed min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="font-semibold text-ink dark:text-canvas">Pesan berhasil dikirim.</p>
-                <BaseBadge variant="success">Tercatat</BaseBadge>
-              </div>
-              <p class="text-ink-muted text-safe">
-                Balasan untuk <span class="font-medium text-ink dark:text-canvas">{{ submittedSummary.name }}</span> akan dikirimkan ke
-                <span class="font-medium text-ink dark:text-canvas">{{ submittedSummary.email }}</span>.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="text-ink-muted hover:text-ink dark:hover:text-canvas transition cursor-pointer shrink-0 p-1 -m-1 rounded-full"
-            aria-label="Tutup pemberitahuan sukses"
-            @click="submitStatus = 'idle'"
-          >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Feedback Status: Error Server / Validasi -->
-        <div
-          v-else-if="serverError || (submitStatus === 'error' && hasValidationErrors)"
-          role="alert"
-          class="p-4 sm:p-5 rounded-2xl bg-surface-subtle dark:bg-[#20232A] border border-red-500/25 dark:border-red-500/30 text-xs font-sans flex items-start gap-3"
-        >
-          <span class="mt-1 w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
-          <div class="space-y-1 min-w-0">
-            <p class="font-semibold text-ink dark:text-canvas">
-              {{ serverError ? 'Gagal mengirim pesan' : 'Data formulir belum lengkap atau belum sesuai' }}
-            </p>
-            <p class="text-ink-muted leading-relaxed text-safe">
-              {{ serverError || 'Periksa kembali kolom yang ditandai sebelum mengirim pesan.' }}
-            </p>
-          </div>
         </div>
 
         <form
@@ -565,54 +491,6 @@ const handleSubmit = async () => {
 
     </div>
 
-    <!-- Modal Konfirmasi Pengiriman -->
-    <BaseModal
-      :is-open="showSuccessModal"
-      title="Pesan Terkirim"
-      @close="showSuccessModal = false"
-    >
-      <div class="space-y-4 py-1 font-sans">
-        <div class="flex items-center gap-2">
-          <BaseBadge variant="success">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Berhasil Diterima</span>
-            </span>
-          </BaseBadge>
-        </div>
-
-        <p class="text-sm text-ink-muted leading-relaxed">
-          Terima kasih<span v-if="submittedSummary?.name">, <strong class="font-medium text-ink dark:text-canvas">{{ submittedSummary.name }}</strong></span>.
-          Pesan Anda sudah tersimpan dan akan segera kami balas.
-        </p>
-
-        <div
-          v-if="submittedSummary"
-          class="rounded-2xl bg-surface-subtle dark:bg-[#20232A] border border-[var(--color-border)] divide-y divide-[var(--color-border)] text-xs"
-        >
-          <div class="px-4 py-2.5 flex items-start justify-between gap-3">
-            <span class="text-[11px] uppercase tracking-wider text-ink-muted shrink-0">Subjek</span>
-            <span class="font-medium text-ink dark:text-canvas text-right text-safe">{{ submittedSummary.subject }}</span>
-          </div>
-          <div class="px-4 py-2.5 flex items-start justify-between gap-3">
-            <span class="text-[11px] uppercase tracking-wider text-ink-muted shrink-0">Email Balasan</span>
-            <span class="font-medium text-ink dark:text-canvas text-right text-safe">{{ submittedSummary.email }}</span>
-          </div>
-          <div class="px-4 py-2.5 space-y-1">
-            <span class="block text-[11px] uppercase tracking-wider text-ink-muted">Ringkasan Pesan</span>
-            <p class="text-ink dark:text-canvas leading-relaxed line-clamp-3 text-safe">
-              {{ submittedSummary.message }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <template #footer>
-        <BaseButton variant="primary" size="sm" @click="showSuccessModal = false">
-          Tutup
-        </BaseButton>
-      </template>
-    </BaseModal>
-
+    <ToastNotification :toast="feedback" @dismiss="feedback = null" />
   </div>
 </template>

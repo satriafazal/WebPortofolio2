@@ -92,7 +92,14 @@ const breadcrumbs = computed(() => {
     list.push({ name: 'Kontak', path: '/contact' })
   }
 
-  // 6. Rute 404
+  // 6. Rute Login & Admin CRUD (/login, /teamcrud)
+  else if (route.path === '/login') {
+    list.push({ name: 'Login Panel CRUD', path: '/login' })
+  } else if (route.path === '/teamcrud') {
+    list.push({ name: 'Kelola Data (CRUD)', path: '/teamcrud' })
+  }
+
+  // 7. Rute 404
   else if (route.name === 'NotFound') {
     list.push({ name: '404 Tidak Ditemukan', path: route.fullPath })
   }
@@ -105,7 +112,7 @@ const breadcrumbs = computed(() => {
   <!-- Sticky Breadcrumb Bar: Tepat di Bawah Navbar Fixed (top-16) dengan efek transparan sama seperti Navbar -->
   <div
     v-if="!isHome"
-    class="sticky top-16 z-[90] py-3 px-6 select-none bg-[var(--color-bg)]/95 backdrop-blur-md transition-colors duration-200"
+    class="sticky top-16 z-[90] py-3 px-6 select-none bg-transparent backdrop-blur-md transition-colors duration-200"
   >
     <div class="max-w-[1280px] mx-auto">
       <nav class="flex items-center gap-2 text-xs font-sans text-ink-muted overflow-x-auto whitespace-nowrap scrollbar-none" aria-label="Breadcrumb">

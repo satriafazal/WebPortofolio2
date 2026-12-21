@@ -6,7 +6,10 @@ import MemberDetailView from '@/views/MemberDetailView.vue'
 import ProjectsView from '@/views/ProjectsView.vue'
 import ProjectDetailView from '@/views/ProjectDetailView.vue'
 import ContactView from '@/views/ContactView.vue'
+import LoginView from '@/views/LoginView.vue'
+import TeamCrudView from '@/views/TeamCrudView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
+import { adminAuth } from '@/utils/adminAuth'
 
 const routes = [
   {
@@ -46,6 +49,18 @@ const routes = [
     meta: { title: 'Kontak Tim — KELOMPOK 2' }
   },
   {
+    path: '/login',
+    name: 'Login',
+    component: LoginView,
+    meta: { title: 'Login Admin — KELOMPOK 2', standalone: true }
+  },
+  {
+    path: '/teamcrud',
+    name: 'TeamCrud',
+    component: TeamCrudView,
+    meta: { title: 'Kelola Data (CRUD) — KELOMPOK 2', requiresAdmin: true, standalone: true }
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: NotFoundView,
@@ -68,6 +83,12 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+  if (to.meta?.requiresAdmin && !adminAuth.isAuthenticated()) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.name === 'Login' && adminAuth.isAuthenticated()) {
+    return { path: '/teamcrud' }
+  }
   if (to.meta?.title) {
     document.title = to.meta.title
   }

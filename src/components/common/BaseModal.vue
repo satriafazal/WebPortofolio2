@@ -86,7 +86,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Body Modal -->
-          <div class="overflow-y-auto py-4 text-ink dark:text-canvas text-sm">
+          <div class="overflow-y-auto scrollbar-none py-4 px-1 -mx-1 text-ink dark:text-canvas text-sm">
             <slot />
           </div>
 

@@ -78,7 +78,7 @@ describe('useTeamStore Pinia Store', () => {
 
     await store.fetchMemberById(99)
     expect(store.currentMember).toBeNull()
-    expect(store.detailError).toContain('99')
+    expect(store.detailError).toContain('tidak ditemukan')
   })
 
   it('handles simulated API error when fetching team members', async () => {

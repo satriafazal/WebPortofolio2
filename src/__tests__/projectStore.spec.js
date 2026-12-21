@@ -280,7 +280,7 @@ describe('useProjectStore Pinia Store', () => {
 
     await store.fetchProjectById(999)
     expect(store.currentProject).toBeNull()
-    expect(store.detailError).toContain('999')
+    expect(store.detailError).toContain('tidak ditemukan')
   })
 
   it('handles simulated API error gracefully on list and detail', async () => {
