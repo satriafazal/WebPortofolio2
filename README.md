@@ -38,6 +38,7 @@ Progres pekerjaan tim dikelola melalui GitHub Projects (**12 item — 2 Sprint**
 - `#10` `[Task]` Testing Aplikasi (Test Case, Unit Test & Catat Hasil Uji)
 - `#11` `[Task]` Uji Tampilan Responsif & Audit UX (Desktop & Mobile)
 - `#12` `[Task]` Deploy Website ke Vercel & Buat Slide Pitch Deck
+- `#28` `[Feature]` Fitur Autentikasi & Panel Team CRUD (/login & /teamcrud) ke Live MockAPI
 
 ---
 
